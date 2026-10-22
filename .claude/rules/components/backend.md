@@ -6,7 +6,7 @@ paths:
 # Component: backend (app)
 
 **Purpose:** the main HTTP API for fans, organizers and admins.
-**Stack:** Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2.x async + asyncpg, Alembic, uv.
+**Stack:** Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2.x async + asyncpg, Alembic, uv.
 
 ## Structure (by type, ADR-0002; full tree in `docs/PROJECT_STRUCTURE.md`)
 ```

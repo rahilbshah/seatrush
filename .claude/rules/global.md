@@ -1,4 +1,4 @@
-<!-- last-reviewed: 2026-10-07 -->
+<!-- last-reviewed: 2026-10-22 -->
 # Global conventions (apply to every service)
 
 Each rule says what to do, why, and where it came from. Delete a rule when its reason
@@ -11,48 +11,48 @@ stops being true.
   to IST only in the UI. *Why: servers and DBs in other regions.* (setup)
 - Public IDs are **UUIDs**; internal integer keys never leave the service.
   *Why: sequential IDs leak volume and invite scraping.* (setup)
-- Every table has `created_at` and `updated_at`.
+- Every table has `created_at` and `updated_at`. (setup)
 
 ## APIs
-- JSON field names are `snake_case` in the API; the web app converts nothing by hand.
+- JSON field names are `snake_case` in the API; the web app converts nothing by hand. (setup)
 - Errors use one shape everywhere:
   `{"error": {"code": "SEAT_UNAVAILABLE", "message": "...", "request_id": "..."}}`.
   `code` is stable and machine-readable; `message` is for humans. (setup)
-- Never return stack traces or SQL errors to clients.
-- List endpoints are paginated from day one, with a maximum page size.
-- From Phase 3: every retryable write accepts an `Idempotency-Key` header.
+- Never return stack traces or SQL errors to clients. (setup)
+- List endpoints are paginated from day one, with a maximum page size. (setup)
+- From Phase 3: every retryable write accepts an `Idempotency-Key` header. (setup)
 
 ## Reliability
 - Every network call (DB, Redis, HTTP, broker, LLM) has an explicit **timeout**.
   *Why: a missing timeout turns one slow dependency into a full outage.* (setup)
-- Retries only on idempotent operations, with exponential backoff + jitter and a cap.
+- Retries only on idempotent operations, with exponential backoff + jitter and a cap. (setup)
 - Configuration comes from environment variables via one settings module per service.
-  No hard-coded hosts, ports, limits or secrets.
+  No hard-coded hosts, ports, limits or secrets. (setup)
 
 ## Logging and observability
 - Logs are structured JSON. Every line carries `request_id`, plus `user_id` and
   `event_id` when known. *Why: you can't grep your way out of a drop.* (setup)
-- Never log secrets, tokens, passwords, full card-like numbers, or full request bodies.
-- Log at boundaries (request in/out, external calls, state changes), not every line.
+- Never log secrets, tokens, passwords, full card-like numbers, or full request bodies. (setup)
+- Log at boundaries (request in/out, external calls, state changes), not every line. (setup)
 
 ## Security
 - Validate all input at the edge (Pydantic / zod). Trust nothing from the client,
-  including prices and seat status.
-- Authorization is checked in the service layer on every request, not only in the UI.
+  including prices and seat status. (setup)
+- Authorization is checked in the service layer on every request, not only in the UI. (setup)
 - Real secrets live only in `.env` (or `.env.local` / `.env.<name>.local`), all
   gitignored, and in a secrets manager in AWS. Claude is denied reading those files.
   Never put real values in any other `.env.*` name. Keep `.env.example` current with
   dummy values (Claude may read it). (review 2026-10-07)
-- Text written by users or organizers is **untrusted** everywhere, including in AI prompts.
+- Text written by users or organizers is **untrusted** everywhere, including in AI prompts. (setup)
 
 ## Testing
-- Every bug gets a failing regression test **before** the fix.
-- Booking and payment code must have tests for concurrent and retried requests.
-- Tests never call real external services.
+- Every bug gets a failing regression test **before** the fix. (setup)
+- Booking and payment code must have tests for concurrent and retried requests. (setup)
+- Tests never call real external services. (setup)
 
 ## Git
-- Conventional Commits: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`.
-- One logical change per commit. Run `make lint` and `make test` before committing.
+- Conventional Commits: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`. (setup)
+- One logical change per commit. Run `make lint` and `make test` before committing. (setup)
 - Never commit generated files, `.env`, or large seed data. Exception: lockfiles
   (`uv.lock`, and the frontend's lockfile) are always committed. *Why: without them every install
   can resolve different versions.* (review 2026-10-22)

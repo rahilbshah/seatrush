@@ -20,11 +20,11 @@ Mostly plumbing: `/build` is fine. Write the Dockerfile, CI workflow and auth fl
 yourself at least once; those are the core of this phase.
 **You'll practice:** Docker multi-stage builds, CI pipelines, async FastAPI sessions, auth.
 
-- [ ] `git init` and commit the setup kit as the first commit
+- [x] `git init` and commit the setup kit as the first commit
 - [ ] Read `docs/PROJECT_STRUCTURE.md`; accept, change or reject ADR-0002 (write your reasoning)
 - [ ] Monorepo layout per ADR-0002; `.gitignore` (Claude's searches respect it, so it
       also keeps build output out of Claude's context), `.env.example`, `README.md`
-- [ ] `backend/` with `uv`; FastAPI app factory; config via `pydantic-settings`
+- [x] `backend/` with `uv`; FastAPI app factory; config via `pydantic-settings`
 - [ ] `/healthz` (liveness) and `/readyz` (readiness: checks DB and Redis). Know the difference.
 - [ ] Async SQLAlchemy session handling + Alembic; first migration (`users` table)
 - [ ] Docker Compose: api, web, postgres, redis, each with a health check

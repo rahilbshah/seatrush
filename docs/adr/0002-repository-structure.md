@@ -1,27 +1,33 @@
 # ADR-0002: Repository structure
 
 - **Status:** Proposed (Rahil: accept, change, or reject. Then set the status and date.)
-- **Date:** 2026-10-07
+- **Date:** 2026-10-07 (options updated 2026-10-22)
 - **Phase:** 0
 
 ## Context
-SeatRush will grow from two apps to roughly ten components (API, web, worker, payment
-simulator, load tests, observability config, Terraform, maybe a separate waiting-room
-service). One person maintains all of it, with Claude. Structure mistakes are cheap now
-and expensive after Phase 3.
+SeatRush will grow from two apps to roughly ten components (backend, frontend, worker,
+payment simulator, load tests, observability config, Terraform, maybe a separate
+waiting-room service). One person maintains all of it, with Claude. Rahil's earlier
+projects (mostlyagent2, ai-org-messenger) used a flat top level with one folder per
+service and by-type folders inside (`routes/`, `services/`, `models/`...).
 
 ## Options considered
-### Option A — Monorepo, organized by role, domain-first inside apps (proposed)
-- Pros: atomic cross-cutting changes; Claude sees the whole system; one CI; clear
-  growth rules; matches the domain/feature-first layouts recommended for FastAPI
-  (fastapi-best-practices) and React (bulletproof-react).
-- Cons: CI must be path-aware as it grows; needs enforced boundaries, or it becomes a
-  big ball of mud.
+### Option A — Monorepo, flat top level, by type inside (implemented 2026-10-22)
+`backend/seatrush/{core,routers,schemas,services,repositories,models}/`,
+`frontend/src/{pages,components,hooks,services,types,lib}/`, one folder per component
+at the top level. Details: `docs/PROJECT_STRUCTURE.md`.
+- Pros: familiar from Rahil's earlier projects; atomic cross-cutting changes; one CI;
+  layer boundaries map directly onto import-linter's layers.
+- Cons: one feature touches several folders (router, schema, service, repository,
+  model). In mostlyagent2 the flat layer folders grew to 51 route files, 36 service
+  files and a 1,097-line service; the ~400-line split rule exists to prevent that.
 
-### Option B — Monorepo, organized by file type inside apps (routers/, models/, services/)
-- Pros: familiar from tutorials; fine for small apps.
-- Cons: a change to "booking" touches five folders; doesn't scale with many domains
-  (the reason fastapi-best-practices moved away from it).
+### Option B — Monorepo, grouped by role (`apps/`, `tools/`, `packages/`), domain-first inside
+The original proposal: `apps/api/app/<domain>/{router,schemas,service,repository}.py`.
+- Pros: code that changes together lives together; matches fastapi-best-practices,
+  whose author says the by-type layout "didn't scale well for our monolith with many
+  domains".
+- Cons: unfamiliar; more nesting; needs cross-domain import rules.
 
 ### Option C — Polyrepo (one repo per component)
 - Pros: hard isolation; independent versioning.
@@ -29,19 +35,19 @@ and expensive after Phase 3.
   developer; Claude can't see the whole system in one session.
 
 ## Decision
-Option A, as described in `docs/PROJECT_STRUCTURE.md`.
+<!-- Rahil writes this. -->
 
 ## Reasoning (in my own words)
 <!-- Rahil writes this when accepting. -->
 
 ## Consequences
-- Fixed top-level folders: `apps/`, `tools/`, `packages/`, `infra/`, `docs/`. A new
-  one requires an ADR.
+- Top-level folders: one per component, plus `infra/` and `docs/`. The layout can
+  change; each move is recorded in the change log of `docs/PROJECT_STRUCTURE.md`.
 - Phase 0 adds boundary enforcement: import-linter and ESLint `import/no-restricted-paths`.
-- `tools/paysim` stays an independent project that never shares code with `apps/`.
-- `packages/` and uv workspaces are introduced only when a growth trigger fires.
+- `paysim/` stays an independent project that never shares code with `backend/`.
+- Shared code between components and uv workspaces only when a growth trigger fires.
 
 ## How we'll know it was wrong
-- Boundary-rule exceptions keep piling up (the domains are drawn wrong).
-- Most features need edits in 4+ domains (the domain split is wrong).
+- Files keep passing ~400 lines, or a layer folder keeps growing past ~25 files.
+- Boundary-rule exceptions keep piling up.
 - CI time grows past ~10 minutes because everything rebuilds on every change.

@@ -1,4 +1,4 @@
-<!-- last-checkup: 2026-10-07 -->
+<!-- last-checkup: 2026-10-22 -->
 <!-- Line budget: keep this file under 150 lines. /checkup enforces it. -->
 # SeatRush — CLAUDE.md
 
@@ -55,7 +55,7 @@ Read these when relevant. Don't load them all every session.
 - Always-loaded conventions: `.claude/rules/global.md`, `.claude/rules/structure.md`
 
 ## Stack (defaults; changing one requires an ADR)
-- API: Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2.x async, Alembic, uv, ruff, mypy, pytest
+- API: Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2.x async, Alembic, uv, ruff, mypy, pytest
 - Web: React + TypeScript + Vite, TanStack Query, React Router, Tailwind
 - Data: PostgreSQL 16, Redis 7 · Load tests: k6 · Local: Docker Compose · CI: GitHub Actions
 - Decided later by ADR: broker, observability stack, AWS compute, auth, AI model/framework
