@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
-from app.core.config import Settings
-from app.main import create_app
+from seatrush.core.config import Settings
+from seatrush.main import create_app
 
 
 def test_create_app_uses_given_settings() -> None:

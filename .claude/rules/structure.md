@@ -13,11 +13,11 @@ Full guide with reasons: `docs/PROJECT_STRUCTURE.md`. Decision: ADR-0002.
   `.claude/rules/components/`. Use the `new-component` skill.
 
 ## Boundaries
-- Backend code is organized by type: `backend/app/{routers,schemas,services,repositories,models}/`,
+- Backend code is organized by type: `backend/seatrush/{routers,schemas,services,repositories,models}/`,
   one file per domain in each (`services/orders.py`). No `utils.py` or `helper/`
   dumping grounds. (ADR-0002)
 - Backend imports only go down: routers → services → repositories → models.
-  `app/core/` imports nothing else from `app/`. Enforced by import-linter. (ADR-0002)
+  `seatrush/core/` imports nothing else from `seatrush/`. Enforced by import-linter. (ADR-0002)
 - Frontend code is organized by type: `frontend/src/{pages,components,hooks,services,types,lib}/`.
   Pages compose components and hooks; components never import pages. No barrel
   `index.ts` files. (ADR-0002)

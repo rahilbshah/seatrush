@@ -10,7 +10,7 @@ paths:
 
 ## Structure (by type, ADR-0002; full tree in `docs/PROJECT_STRUCTURE.md`)
 ```
-backend/app/
+backend/seatrush/
   main.py            app factory, middleware, router registration
   core/              config, database, logging, errors, security, pagination
   routers/           <domain>.py: HTTP in/out only, no business logic, no SQL
@@ -18,7 +18,7 @@ backend/app/
   services/          <domain>.py: business rules; owns transactions
   repositories/      <domain>.py: all SQL (including locking queries)
   models/            <entity>.py: SQLAlchemy models
-backend/tests/       mirrors app/: tests/services/, tests/routers/, ...
+backend/tests/       mirrors seatrush/: tests/services/, tests/routers/, ...
 ```
 Domains: auth, venues, events, inventory, orders, payments, tickets, ...
 
@@ -26,7 +26,7 @@ Domains: auth, venues, events, inventory, orders, payments, tickets, ...
 - One file per domain in each layer (`services/orders.py`, `repositories/orders.py`).
   No `utils.py` or `helper/` dumping grounds. (ADR-0002)
 - Imports only go down: routers → services → repositories → models. `core/` imports
-  nothing else from `app/`. Enforced by import-linter in CI. (ADR-0002)
+  nothing else from `seatrush/`. Enforced by import-linter in CI. (ADR-0002)
 - A file past ~400 lines becomes a subfolder (`services/orders/`). (ADR-0002)
 - Services own transactions. Repositories never commit. (setup)
 - Request/response schemas are separate from DB models; never return a model directly.
@@ -37,7 +37,7 @@ Domains: auth, venues, events, inventory, orders, payments, tickets, ...
 - Config: one settings class in `core/config.py`.
 
 ## Parameters
-The real values live in `app/core/config.py`. This table records *why*. `/checkup`
+The real values live in `seatrush/core/config.py`. This table records *why*. `/checkup`
 verifies the two match.
 
 | Parameter | Value | Why / proven by |

@@ -62,7 +62,7 @@ realistic.
 backend/
 ├── pyproject.toml · uv.lock · alembic.ini · Dockerfile
 ├── alembic/versions/
-├── app/
+├── seatrush/                 the Python package; every import starts with `seatrush.`
 │   ├── main.py               app factory: middleware, routers, exception handlers
 │   ├── core/                 config.py · database.py · logging.py · errors.py · security.py · pagination.py
 │   ├── routers/              auth.py · events.py · orders.py ...   HTTP in/out only
@@ -70,13 +70,13 @@ backend/
 │   ├── services/             auth.py · events.py · orders.py ...   business rules, own transactions
 │   ├── repositories/         events.py · inventory.py · orders.py ...  all SQL
 │   └── models/               user.py · event.py · seat.py ...      SQLAlchemy models
-└── tests/                    mirrors app/: tests/services/, tests/routers/, ...
+└── tests/                    mirrors seatrush/: tests/services/, tests/routers/, ...
 ```
 - **One file per domain in each folder.** Domains: auth, venues, events, inventory,
   orders, payments, tickets (queue in Phase 6, agent in Phase 8). No `utils.py` or
   `helper/` dumping grounds.
 - **Imports only go down:** routers → services → repositories → models. `core/` imports
-  nothing else from `app/`. Enforced with import-linter (configured in Phase 0).
+  nothing else from `seatrush/`. Enforced with import-linter (configured in Phase 0).
 - **`repositories/` holds all SQL**, so the locking queries that are core learning in
   Phase 3 sit in one obvious place.
 - **A file past ~400 lines becomes a subfolder** (`services/orders.py` →
@@ -127,16 +127,16 @@ rules in `.claude/rules/` fit better).
 | Thing | Convention | Example |
 |---|---|---|
 | Top-level and TS folders/files | kebab-case | `seat-map/`, `seat-grid.tsx` |
-| Python packages and modules | snake_case (must be importable) | `app/repositories/orders.py` |
+| Python packages and modules | snake_case (must be importable) | `seatrush/repositories/orders.py` |
 | React components | PascalCase names | `SeatGrid` |
 | Domain file names | plural for routers/services/repositories, singular for models | `services/orders.py`, `models/order.py` |
 | Branches | `type/short-description` | `feat/seat-holds` |
 | Docker images | `seatrush-<component>` | `seatrush-backend` |
 
 ## Where does a new file go?
-- A new endpoint → `backend/app/routers/<domain>.py`, its logic in `services/<domain>.py`,
+- A new endpoint → `backend/seatrush/routers/<domain>.py`, its logic in `services/<domain>.py`,
   its SQL in `repositories/<domain>.py`
-- Something every layer uses (DB session, error base class) → `backend/app/core/`
+- Something every layer uses (DB session, error base class) → `backend/seatrush/core/`
 - A new page → `frontend/src/pages/<area>/`, registered in `src/router.tsx`
 - A UI piece used by 2+ pages → `frontend/src/components/`
 - A k6 scenario → `loadtest/`
@@ -147,6 +147,9 @@ rules in `.claude/rules/` fit better).
 
 ## Change log
 Every structure change, newest first, with its reason.
+- 2026-10-22: `backend/app/` → `backend/seatrush/`. Reason: a project-named package,
+  like `mostlyagent/api` and `agent/api` in Rahil's earlier projects. Kept a package
+  (not flat modules) so `core`, `models`, `services` never clash with installed packages.
 - 2026-10-22: `apps/api` → `backend/`, `apps/web` → `frontend/`, `tools/*` → top level;
   domain-first → by type in both. Reason: Rahil's choice (familiar from his earlier
   projects); see ADR-0002.
