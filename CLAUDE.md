@@ -35,7 +35,7 @@ Each component's conventions load automatically when you work on its files.
 
 | Component | Kind | Path | Status | Rules file | Since |
 |---|---|---|---|---|---|
-| backend | app | backend | planned | .claude/rules/components/backend.md | Phase 0 |
+| backend | app | backend | building | .claude/rules/components/backend.md | Phase 0 |
 | frontend | app | frontend | planned | .claude/rules/components/frontend.md | Phase 0 |
 
 Kinds: `app` (product we deploy) · `tool` (tests/operates the product).
