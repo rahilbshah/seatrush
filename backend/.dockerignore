@@ -1,0 +1,22 @@
+# Local environment: built for macOS, must never enter a Linux image
+.venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Caches and build output
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Not needed inside the image
+.git/
+tests/
+Dockerfile
+.dockerignore
