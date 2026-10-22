@@ -53,4 +53,6 @@ stops being true.
 ## Git
 - Conventional Commits: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`.
 - One logical change per commit. Run `make lint` and `make test` before committing.
-- Never commit generated files, `.env`, or large seed data.
+- Never commit generated files, `.env`, or large seed data. Exception: lockfiles
+  (`uv.lock`, and the frontend's lockfile) are always committed. *Why: without them every install
+  can resolve different versions.* (review 2026-10-22)
