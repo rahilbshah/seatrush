@@ -74,8 +74,8 @@ own when you begin a new component.
 That's it. You never *have* to edit these files by hand, though you can.
 
 ## How the files stay up to date
-- **New component:** when you start one (or a new folder appears under `apps/`,
-  `tools/` or `packages/`), the `new-component` skill drafts its rules file and registry
+- **New component:** when you start one (or a new top-level folder appears
+  without a registry row), the `new-component` skill drafts its rules file and registry
   row. You approve.
 - **Structure drift:** the session status flags unexpected top-level folders, and
   `docs/PROJECT_STRUCTURE.md` lists the evidence ("growth triggers") needed before the

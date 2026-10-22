@@ -1,17 +1,18 @@
 ---
 name: new-component
-description: Register a new SeatRush component (app, tool or shared package) and create its conventions file. Use this whenever Rahil starts a new service, app, worker, tool, simulator or shared package (for example "let's build the payment simulator", "add a worker", "set up load tests", "extract a shared package"), or whenever a new folder appears under apps/, tools/ or packages/ without a rules file, even if he doesn't say "new component".
+description: Register a new SeatRush component (app or tool) and create its conventions file. Use this whenever Rahil starts a new service, app, worker, tool or simulator (for example "let's build the payment simulator", "add a worker", "set up load tests"), or whenever a new top-level folder (other than infra/ or docs/) appears without a registry row or rules file, even if he doesn't say "new component".
 ---
 # New component
 
-A component is a top-level unit in `apps/` (product we deploy), `tools/` (things that
-test or operate the product) or `packages/` (shared libraries). A folder inside an
-existing component (a new domain or feature) is **not** a new component.
+A component is a top-level folder: an `app` (product we deploy, like `backend/`) or a
+`tool` (tests or operates the product, like `loadtest/`, `paysim/`). `infra/` and
+`docs/` are not components. A file or folder inside an existing component is **not** a
+new component.
 
 ## Steps
-1. **Confirm it's a component and where it belongs** (`apps/`, `tools/` or `packages/`),
-   following `docs/PROJECT_STRUCTURE.md`. A new package needs a growth trigger and an
-   ADR. A new *top-level* folder needs an ADR. If it's not a component, stop.
+1. **Confirm it's a component and its kind**, following `docs/PROJECT_STRUCTURE.md`.
+   Shared code between components needs a growth trigger and an ADR. Splitting a
+   service out needs an ADR. If it's not a component, stop.
 2. **Check the phase.** If the roadmap puts it in a later phase, say so and ask whether
    to continue anyway.
 3. **Interview briefly** (one message, up to 4 questions): its one-line purpose, its
@@ -24,7 +25,7 @@ existing component (a new domain or feature) is **not** a new component.
      answers above. Mark each with its source. Don't invent rules for code that
      doesn't exist yet.
    - Leave Parameters values as `TBD` unless already decided.
-5. **Draft the registry row** for `CLAUDE.md` (kind `app`, `tool` or `package`; status `planned` or `building`).
+5. **Draft the registry row** for `CLAUDE.md` (kind `app` or `tool`; status `planned` or `building`).
 6. **Draft an ARCHITECTURE.md update**: one line in the current-state section, plus a
    diagram change if it's simple.
 7. **Show all drafts together as diffs and wait for Rahil's yes.** Then write them.

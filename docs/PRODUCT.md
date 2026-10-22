@@ -72,7 +72,7 @@ than 5 seconds stale.
 **Availability:** browsing 99.9%. During a drop, degrade gracefully: the waiting room
 stays up even when checkout is throttled.
 
-## Payment simulator (`tools/paysim`, Phase 3)
+## Payment simulator (`paysim/`, Phase 3)
 A tiny fake payment gateway, so payments are realistic without real money:
 - Create a payment intent → hosted "pay" page → success/failure → **webhook** to the API.
 - Chaos knobs: % duplicate webhooks, % delayed, % out of order, % failed, signature

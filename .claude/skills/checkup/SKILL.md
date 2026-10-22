@@ -8,11 +8,10 @@ disable-model-invocation: true
 Run `python3 .claude/hooks/session_status.py --full` and read its report. Then check:
 
 1. **Size.** `CLAUDE.md` under 150 lines; each rules file under ~80 lines.
-2. **Registry vs reality.** Every folder under `apps/`, `tools/`, `packages/` has a
-   registry row and a rules file; every `building`/`live` row has a folder; no top-level
-   folders outside ADR-0002's list.
+2. **Registry vs reality.** Every top-level folder except `infra/` and `docs/` has a
+   registry row and a rules file; every `building`/`live` row has a folder.
 2b. **Structure vs `docs/PROJECT_STRUCTURE.md`.** Spot-check that new code sits in the
-   right domain/feature, that boundary-lint (import-linter, ESLint) is passing, and that
+   right type folder (one file per domain, none past ~400 lines), that boundary-lint (import-linter, ESLint) is passing, and that
    no growth trigger has fired without an ADR.
 3. **Phase.** "Current phase" matches the ticked boxes in `docs/ROADMAP.md`.
 4. **Staleness.** Rules files with `last-reviewed` older than 30 days: skim them against

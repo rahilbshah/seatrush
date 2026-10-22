@@ -24,12 +24,12 @@ yourself at least once; those are the core of this phase.
 - [ ] Read `docs/PROJECT_STRUCTURE.md`; accept, change or reject ADR-0002 (write your reasoning)
 - [ ] Monorepo layout per ADR-0002; `.gitignore` (Claude's searches respect it, so it
       also keeps build output out of Claude's context), `.env.example`, `README.md`
-- [ ] `apps/api` with `uv`; FastAPI app factory; config via `pydantic-settings`
+- [ ] `backend/` with `uv`; FastAPI app factory; config via `pydantic-settings`
 - [ ] `/healthz` (liveness) and `/readyz` (readiness: checks DB and Redis). Know the difference.
 - [ ] Async SQLAlchemy session handling + Alembic; first migration (`users` table)
 - [ ] Docker Compose: api, web, postgres, redis, each with a health check
 - [ ] Multi-stage Dockerfile for the API (non-root user, small image)
-- [ ] `apps/web`: React + Vite + TS app that calls `/healthz` through TanStack Query
+- [ ] `frontend/`: React + Vite + TS app that calls `/healthz` through TanStack Query
 - [ ] Makefile: `up`, `down`, `test`, `lint`, `migrate`, `seed`
 - [ ] pytest setup with a real Postgres test database (not SQLite) and per-test isolation
 - [ ] GitHub Actions CI: ruff, mypy, pytest (with a Postgres service), web lint + typecheck + build
@@ -62,8 +62,8 @@ of the Dockerfile and the CI workflow without looking.
 - [ ] Booking v0: `POST /orders` reads seats, checks they're available, then marks them
       sold, in two separate steps (check-then-write)
 - [ ] React: event list, event page, seat map grid, checkout v0, "My tickets"
-- [ ] Register `tools/loadtest` (`new-component`); install k6; write
-      `tools/loadtest/contention.js`: 200 virtual users booking the same 10 seats
+- [ ] Register `loadtest/` (`new-component`); install k6; write
+      `loadtest/contention.js`: 200 virtual users booking the same 10 seats
 
 **Break it:** run the contention test. Count successful orders vs seats. You should see
 oversells. Then `/postmortem` it. This is your first postmortem.
@@ -109,8 +109,8 @@ function without telling you where. Find it using only traces and dashboards.
 - [ ] `/adr seat holds` (Postgres table with `expires_at` vs Redis keys with TTL); build it
 - [ ] Hold expiry: a sweeper job that returns expired seats to inventory
 - [ ] Per-user limit of 4 tickets, enforced under concurrency (hint: it's another race)
-- [ ] Build `tools/paysim` (`new-component`; its own uv project, shares no code with
-      `apps/`) with the chaos knobs from `PRODUCT.md`
+- [ ] Build `paysim/` (`new-component`; its own uv project, shares no code with
+      `backend/`) with the chaos knobs from `PRODUCT.md`
 - [ ] `Idempotency-Key` on `POST /orders` and `POST /payments` (store request hash + response)
 - [ ] Webhook handler: verify signature, dedupe by event ID, handle out-of-order delivery
 - [ ] Order state machine: `pending → held → paid → ticketed` (+ `expired`, `refunded`);
@@ -160,8 +160,8 @@ RDS Proxy, CloudFront caching.
 **You'll practice:** queues, outbox pattern, retries, DLQs, idempotent consumers.
 
 - [ ] `/adr message broker` (RabbitMQ vs Redis Streams vs SQS-shaped design)
-- [ ] `/adr worker layout`: second entrypoint of `apps/api` (default) vs a separate
-      `apps/worker` (see Growth table in `docs/PROJECT_STRUCTURE.md`)
+- [ ] `/adr worker layout`: second entrypoint of `backend` (default) vs a separate
+      `worker/` folder (see Growth table in `docs/PROJECT_STRUCTURE.md`)
 - [ ] Transactional outbox: why not publish inside the DB transaction? Build the relay.
 - [ ] Worker: generate ticket PDF with a signed QR code
 - [ ] Worker: send email (Mailpit locally)
@@ -186,7 +186,7 @@ during a load test.
 protected; the queue is fair.
 **You'll practice:** admission control, rate limiting, backpressure, real-time updates.
 
-- [ ] `/adr waiting room placement`: domain inside `apps/api` vs its own app, decided by
+- [ ] `/adr waiting room placement`: domain inside `backend` vs its own app, decided by
       load-test evidence (growth trigger in `docs/PROJECT_STRUCTURE.md`)
 - [ ] Waiting room: join → position (Redis sorted set or counter) → admitted at a set rate
 - [ ] Signed, short-lived admission token required for checkout

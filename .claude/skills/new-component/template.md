@@ -3,7 +3,7 @@ paths:
   - "<service-path>/**"
 ---
 <!-- last-reviewed: YYYY-MM-DD -->
-# Component: <name> (<app | tool | package>)
+# Component: <name> (<app | tool>)
 
 **Purpose:** <one line>
 **Stack:** <language, framework, key libraries>

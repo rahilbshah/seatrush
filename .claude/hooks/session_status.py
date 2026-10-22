@@ -19,8 +19,7 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR", Path(__file__).resolve().parents[2]))
-COMPONENT_BASES = ["apps", "tools", "packages"]
-ALLOWED_TOP_LEVEL = {"apps", "tools", "packages", "infra", "docs"}  # ADR-0002
+NON_COMPONENT_TOP_LEVEL = {"infra", "docs"}  # ADR-0002: every other top-level folder is a registered component
 IGNORED_TOP_LEVEL = {"node_modules", "__pycache__", "dist", "build"}  # generated, gitignored
 CLAUDE_MD_BUDGET = 150
 RULES_FILE_BUDGET = 80
@@ -111,21 +110,11 @@ def main() -> None:
     registry = parse_registry(claude_md)
     reg_paths = {r["path"].rstrip("/") for r in registry}
     for d in sorted(p for p in ROOT.iterdir() if p.is_dir()):
-        if d.name.startswith(".") or d.name in IGNORED_TOP_LEVEL or d.name in ALLOWED_TOP_LEVEL:
+        if d.name.startswith(".") or d.name in IGNORED_TOP_LEVEL or d.name in NON_COMPONENT_TOP_LEVEL:
             continue
-        issues.append(f"Unexpected top-level folder '{d.name}/' (allowed: {', '.join(sorted(ALLOWED_TOP_LEVEL))}). "
-                      "Move it, or propose an ADR (see docs/PROJECT_STRUCTURE.md).")
-    for base in COMPONENT_BASES:
-        base_dir = ROOT / base
-        if not base_dir.is_dir():
-            continue
-        for d in sorted(p for p in base_dir.iterdir() if p.is_dir() and not p.name.startswith(".")):
-            rel = f"{base}/{d.name}"
-            rules = ROOT / ".claude" / "rules" / "components" / f"{d.name}.md"
-            if rel not in reg_paths:
-                issues.append(f"Folder '{rel}' is not in the component registry. Suggest the new-component skill.")
-            elif not rules.exists():
-                issues.append(f"Component '{rel}' has no rules file. Suggest the new-component skill.")
+        if d.name not in reg_paths:
+            issues.append(f"Top-level folder '{d.name}/' is not in the component registry. "
+                          "Suggest the new-component skill, or move it (see docs/PROJECT_STRUCTURE.md).")
     for r in registry:
         exists = (ROOT / r["path"]).is_dir() if r["path"] else False
         if r["status"] in ("building", "live") and not exists:

@@ -35,10 +35,11 @@ Each component's conventions load automatically when you work on its files.
 
 | Component | Kind | Path | Status | Rules file | Since |
 |---|---|---|---|---|---|
-| api | app | apps/api | planned | .claude/rules/components/api.md | Phase 0 |
-| web | app | apps/web | planned | .claude/rules/components/web.md | Phase 0 |
+| backend | app | backend | planned | .claude/rules/components/backend.md | Phase 0 |
+| frontend | app | frontend | planned | .claude/rules/components/frontend.md | Phase 0 |
 
-Kinds: `app` (product we deploy) · `tool` (tests/operates the product) · `package` (shared).
+Kinds: `app` (product we deploy) · `tool` (tests/operates the product).
+Each component is a top-level folder; `infra/` and `docs/` are not components.
 Status: `planned` (no folder yet) → `building` (folder exists) → `live` (deployed) → `retired`.
 Update the status in the same commit that creates or deploys the component.
 Add components only with the `new-component` skill, never by hand.
