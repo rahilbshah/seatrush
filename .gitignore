@@ -1,0 +1,38 @@
+# Secrets (global.md: real values only in these files; Claude is denied reading them)
+.env
+.env.local
+.env.*.local
+.env.production
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / web
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# Terraform (keep .terraform.lock.hcl committed)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Claude Code personal settings
+.claude/settings.local.json
