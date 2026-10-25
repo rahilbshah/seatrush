@@ -1,0 +1,45 @@
+# SeatRush task board
+
+Open any task in VS Code and press `Cmd+Shift+V` to read it as a formatted page.
+Task files move between folders as they progress: `todo/` → `in-progress/` → `done/`.
+The phase checklist stays in `docs/ROADMAP.md`; these files are the detailed version.
+
+## How to work a task
+1. Move the file from `todo/` to `in-progress/` (only one at a time).
+2. Type `/watch` in Claude Code. Claude watches your saves and updates the task's
+   **Notes** section: what passes, what fails, and a one-line nudge.
+3. Stuck? Open the hints in the task one level at a time, or type `/hint`.
+4. All "Done when" boxes ✅ → `/review` → commit → move the file to `done/`.
+
+## Difficulty
+★ warm-up (you know most of it) · ★★ needs a doc or two · ★★★ real design work.
+Early tasks give you a skeleton with gaps; later ones give you only the goal.
+Why this shape: removing structure one step at a time ("fading") helps people move from
+examples to solving problems themselves
+([Atkinson, Renkl & Merrill 2003](https://faculty.engineering.asu.edu/mre/wp-content/uploads/sites/31/2020/02/Exp_Rev_LI06.pdf));
+experienced people need less structure, or it gets in the way
+([expertise reversal](https://www.structural-learning.com/post/worked-examples)); and help
+you open only when stuck gave the same learning in less time than no help
+([Hou, Ericson & Wang 2023](https://par.nsf.gov/servlets/purl/10510493)).
+These studies are on students, not senior engineers, so treat them as a guide.
+
+## Phase 0 board
+| # | Task | ★ | Status |
+|---|---|---|---|
+| 00 | [Decide ADR-0002 (structure)](todo/00-decide-adr-0002.md) | ★ | todo |
+| 01 | [Docker Compose: Postgres + Redis + backend, with health checks](todo/01-compose.md) | ★ | todo |
+| 02 | [Makefile: up, down, logs, test, lint](todo/02-makefile.md) | ★ | todo |
+| 03 | Async SQLAlchemy engine + session; `/readyz` checks Postgres | ★★ | file comes next |
+| 04 | Redis client; `/readyz` checks Redis; the "Break it" experiment | ★★ | |
+| 05 | Alembic + first migration (`users`) | ★★ | |
+| 06 | pytest against a real Postgres, isolated per test | ★★ | |
+| 07 | GitHub Actions CI (ruff, mypy, pytest with Postgres) | ★★ | |
+| 08 | Import boundaries with import-linter | ★★ | |
+| 09 | Auth ADR (JWT + refresh rotation vs Redis sessions) | ★★ | |
+| 10 | Register / login / logout / me, argon2 hashing | ★★★ | |
+| 11 | Frontend scaffold; calls `/healthz` with TanStack Query | ★★ | |
+| 12 | Frontend login/register pages + protected route | ★★★ | |
+
+Already done: `git init` · backend scaffold (uv, settings) · Dockerfile · `/healthz`.
+Claude writes the next task file when you start the one before it, so each one can
+build on what you actually wrote.

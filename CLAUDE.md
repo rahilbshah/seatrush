@@ -48,6 +48,7 @@ Add components only with the `new-component` skill, never by hand.
 Read these when relevant. Don't load them all every session.
 - Product spec, domain model, scale targets: `docs/PRODUCT.md`
 - Roadmap and tasks: `docs/ROADMAP.md`
+- Task board (detailed tasks, hints, watch notes): `docs/tasks/README.md`
 - Architecture now: `docs/ARCHITECTURE.md` · Decisions: `docs/adr/`
 - Learning log: `docs/LEARNING_LOG.md` · Postmortems: `docs/postmortems/`
 - How this whole setup works (for Rahil): `docs/HOW_THIS_WORKS.md`

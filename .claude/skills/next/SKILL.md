@@ -12,6 +12,7 @@ Find the first unchecked task in the current phase.
 4. Mention which rules file(s) apply to this task, if any.
 5. Classify it as **plumbing** (suggest `/build` to go fast) or **core** (he should drive),
    with a one-line reason. A task can be mixed: say which part is which.
+   Also point Rahil to the matching file in `docs/tasks/` (create it from TEMPLATE.md if missing).
 6. For core work, ask Rahil how he plans to approach it. **Stop and wait.**
    For plumbing, ask whether he wants `/build` or to write it himself.
 
