@@ -11,6 +11,8 @@ class Settings(BaseSettings):
 
     app_name: str = "SeatRush API"
     environment: Literal["local", "test", "production"] = "local"
+    host: str = "127.0.0.1"  # local only; Docker passes --host 0.0.0.0
+    port: int = 8000
 
 
 @lru_cache

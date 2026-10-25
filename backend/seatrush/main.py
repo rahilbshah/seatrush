@@ -1,14 +1,19 @@
+import uvicorn
 from fastapi import FastAPI
 
-from seatrush.core.config import Settings, get_settings
+from seatrush.core.config import get_settings
+from seatrush.routers import health
 
+settings = get_settings()
 
-def create_app(settings: Settings | None = None) -> FastAPI:
-    """Build the app. Tests pass their own Settings; production reads the environment."""
-    settings = settings or get_settings()
-    app = FastAPI(title=settings.app_name)
-    app.state.settings = settings
-    return app
+app = FastAPI(title=settings.app_name)
 
+app.include_router(health.router)
 
-app = create_app()
+if __name__ == "__main__":
+    uvicorn.run(
+        "seatrush.main:app",
+        host=settings.host,
+        port=settings.port,
+        reload=settings.environment == "local",
+    )

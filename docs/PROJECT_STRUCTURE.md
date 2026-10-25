@@ -63,7 +63,7 @@ backend/
 ├── pyproject.toml · uv.lock · alembic.ini · Dockerfile
 ├── alembic/versions/
 ├── seatrush/                 the Python package; every import starts with `seatrush.`
-│   ├── main.py               app factory: middleware, routers, exception handlers
+│   ├── main.py               the FastAPI app: middleware, routers, exception handlers
 │   ├── core/                 config.py · database.py · logging.py · errors.py · security.py · pagination.py
 │   ├── routers/              auth.py · events.py · orders.py ...   HTTP in/out only
 │   ├── schemas/              auth.py · events.py · orders.py ...   Pydantic request/response models

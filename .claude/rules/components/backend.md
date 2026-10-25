@@ -11,7 +11,7 @@ paths:
 ## Structure (by type, ADR-0002; full tree in `docs/PROJECT_STRUCTURE.md`)
 ```
 backend/seatrush/
-  main.py            app factory, middleware, router registration
+  main.py            the FastAPI app: middleware, router registration
   core/              config, database, logging, errors, security, pagination
   routers/           <domain>.py: HTTP in/out only, no business logic, no SQL
   schemas/           <domain>.py: Pydantic request/response models
