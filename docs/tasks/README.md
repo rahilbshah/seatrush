@@ -26,7 +26,7 @@ These studies are on students, not senior engineers, so treat them as a guide.
 ## Phase 0 board
 | # | Task | ★ | Status |
 |---|---|---|---|
-| 00 | [Decide ADR-0002 (structure)](todo/00-decide-adr-0002.md) | ★ | todo |
+| 00 | Decide ADR-0002 (structure): Option A, written by Claude | ★ | done |
 | 01 | [Docker Compose: Postgres + Redis + backend, with health checks](todo/01-compose.md) | ★ | todo |
 | 02 | [Makefile: up, down, logs, test, lint](todo/02-makefile.md) | ★ | todo |
 | 03 | Async SQLAlchemy engine + session; `/readyz` checks Postgres | ★★ | file comes next |
@@ -35,7 +35,7 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | 06 | pytest against a real Postgres, isolated per test | ★★ | |
 | 07 | GitHub Actions CI (ruff, mypy, pytest with Postgres) | ★★ | |
 | 08 | Import boundaries with import-linter | ★★ | |
-| 09 | Auth ADR (JWT + refresh rotation vs Redis sessions) | ★★ | |
+| 09 | Auth decision: you choose JWT + refresh rotation or Redis sessions and defend it in chat; Claude writes the ADR | ★★ | |
 | 10 | Register / login / logout / me, argon2 hashing | ★★★ | |
 | 11 | Frontend scaffold; calls `/healthz` with TanStack Query | ★★ | |
 | 12 | Frontend login/register pages + protected route | ★★★ | |

@@ -21,7 +21,7 @@ yourself at least once; those are the core of this phase.
 **You'll practice:** Docker multi-stage builds, CI pipelines, async FastAPI sessions, auth.
 
 - [x] `git init` and commit the setup kit as the first commit
-- [ ] Read `docs/PROJECT_STRUCTURE.md`; accept, change or reject ADR-0002 (write your reasoning)
+- [x] Read `docs/PROJECT_STRUCTURE.md`; accept, change or reject ADR-0002 (write your reasoning)
 - [ ] Monorepo layout per ADR-0002; `.gitignore` (Claude's searches respect it, so it
       also keeps build output out of Claude's context), `.env.example`, `README.md`
 - [x] `backend/` with `uv`; FastAPI app factory; config via `pydantic-settings`
