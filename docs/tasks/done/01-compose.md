@@ -87,5 +87,14 @@ does it.)
 
 ## Notes
 <!-- notes:start -->
-(Claude writes here in watch mode.)
+Updated 17:25 (full check run by Claude)
+**Status:**
+- ✅ `compose.yaml` at the root with `postgres`, `redis`, `backend`
+- ✅ Pinned: `postgres:16.11`, `redis:7.4.11`
+- ✅ Healthchecks on all three; backend waits for `service_healthy`
+- ✅ Volume `seatrush_postgres_data` kept after `down` + `up`
+- ✅ No passwords in `compose.yaml`
+- ✅ `docker compose ps`: healthy x3; `curl /healthz` → 200
+
+All done. Next: `/review`, commit, move this file to `done/`.
 <!-- notes:end -->
