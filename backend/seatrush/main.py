@@ -6,6 +6,7 @@ from fastapi import FastAPI
 
 from seatrush.core.config import get_settings
 from seatrush.core.database import engine
+from seatrush.core.redis import get_redis_client
 from seatrush.routers import health
 
 settings = get_settings()
@@ -17,6 +18,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     # Startup code here (if needed)
     yield
     await engine.dispose()  # Dispose of the engine on shutdown
+    await get_redis_client().aclose()  # Close the Redis client on shutdown
+
     # Shutdown code here (if needed)
 
 

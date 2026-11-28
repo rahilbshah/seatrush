@@ -31,7 +31,7 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | 01 | [Docker Compose: Postgres + Redis + backend, with health checks](done/01-compose.md) | ★ | done |
 | 02 | [Makefile: up, down, logs, test, lint](done/02-makefile.md) | ★ | done |
 | 03 | [Async SQLAlchemy engine + session; `/readyz` checks Postgres](done/03-database-readyz.md) | ★★ | done |
-| 04 | Redis client; `/readyz` checks Redis; the "Break it" experiment | ★★ | |
+| 04 | [Redis client; `/readyz` checks Redis; the "Break it" experiment](done/04-redis-readyz.md) | ★★ | done |
 | 05 | Alembic + first migration (`users`) | ★★ | |
 | 06 | pytest against a real Postgres, isolated per test | ★★ | |
 | 07 | GitHub Actions CI (ruff, mypy, pytest with Postgres) | ★★ | |
