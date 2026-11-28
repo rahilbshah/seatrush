@@ -1,9 +1,10 @@
-.PHONY: up down logs test lint help
+.PHONY: up down migrate logs test lint help
 
 help:
 	@echo "Available commands:"
 	@echo "  make up     - Start the application using Docker Compose"
 	@echo "  make down   - Stop the application using Docker Compose"
+	@echo "  make migrate - Run database migrations"
 	@echo "  make logs   - View logs of the backend service"
 	@echo "  make test   - Run tests"
 	@echo "  make lint   - Run linters and format code"
@@ -14,6 +15,9 @@ up:
 
 down:
 	docker compose down
+
+migrate:
+	cd backend && docker compose exec backend alembic upgrade head
 
 logs:
 	docker compose logs -f backend
