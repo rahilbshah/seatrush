@@ -24,7 +24,7 @@ yourself at least once; those are the core of this phase.
 - [x] Read `docs/PROJECT_STRUCTURE.md`; accept, change or reject ADR-0002 (write your reasoning)
 - [ ] Monorepo layout per ADR-0002; `.gitignore` (Claude's searches respect it, so it
       also keeps build output out of Claude's context), `.env.example`, `README.md`
-- [x] `backend/` with `uv`; FastAPI app factory; config via `pydantic-settings`
+- [x] `backend/` with `uv`; FastAPI app (flat `main.py`, no factory); config via `pydantic-settings`
 - [ ] `/healthz` (liveness) and `/readyz` (readiness: checks DB and Redis). Know the difference.
 - [ ] Async SQLAlchemy session handling + Alembic; first migration (`users` table)
 - [ ] Docker Compose: api, web, postgres, redis, each with a health check

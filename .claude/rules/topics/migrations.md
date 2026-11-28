@@ -3,7 +3,7 @@ paths:
   - "**/alembic/**"
   - "**/models/**"
 ---
-<!-- last-reviewed: 2026-10-06 -->
+<!-- last-reviewed: 2026-11-30 -->
 # Database migration conventions
 - Every schema change is an Alembic migration; never change the DB by hand. (setup)
 - Never edit a migration that has been applied anywhere; write a new one. (setup)

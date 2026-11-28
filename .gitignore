@@ -36,3 +36,6 @@ crash.log
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Continue extension (local editor config)
+.continue/

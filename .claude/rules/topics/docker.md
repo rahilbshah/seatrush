@@ -6,7 +6,7 @@ paths:
   - "**/docker-compose*.yml"
   - "**/.dockerignore"
 ---
-<!-- last-reviewed: 2026-10-06 -->
+<!-- last-reviewed: 2026-11-30 -->
 # Docker conventions
 - Multi-stage builds; the final image has no compilers or build tools. (setup)
 - Run as a non-root user. (setup)

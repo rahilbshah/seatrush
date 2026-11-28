@@ -29,7 +29,7 @@ These studies are on students, not senior engineers, so treat them as a guide.
 |---|---|---|---|
 | 00 | Decide ADR-0002 (structure): Option A, written by Claude | ★ | done |
 | 01 | [Docker Compose: Postgres + Redis + backend, with health checks](done/01-compose.md) | ★ | done |
-| 02 | [Makefile: up, down, logs, test, lint](todo/02-makefile.md) | ★ | todo |
+| 02 | [Makefile: up, down, logs, test, lint](in-progress/02-makefile.md) | ★ | in progress |
 | 03 | [Async SQLAlchemy engine + session; `/readyz` checks Postgres](done/03-database-readyz.md) | ★★ | done |
 | 04 | Redis client; `/readyz` checks Redis; the "Break it" experiment | ★★ | |
 | 05 | Alembic + first migration (`users`) | ★★ | |
@@ -40,6 +40,7 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | 10 | Register / login / logout / me, argon2 hashing | ★★★ | |
 | 11 | Frontend scaffold; calls `/healthz` with TanStack Query | ★★ | |
 | 12 | Frontend login/register pages + protected route | ★★★ | |
+| 13 | `start.sh` with local/prod modes (gunicorn in prod); remove `--reload` from the Dockerfile `CMD` | ★★ | before first deploy |
 
 Already done: `git init` · backend scaffold (uv, settings) · Dockerfile · `/healthz`.
 Claude writes the next task file when you start the one before it, so each one can

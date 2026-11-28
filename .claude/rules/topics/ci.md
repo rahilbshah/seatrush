@@ -2,7 +2,7 @@
 paths:
   - ".github/**"
 ---
-<!-- last-reviewed: 2026-10-06 -->
+<!-- last-reviewed: 2026-11-30 -->
 # CI conventions
 - CI runs on every push and pull request: lint, type check, tests, build. (setup)
 - Pin action versions; never use `@main` for third-party actions. (setup)

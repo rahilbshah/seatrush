@@ -1,4 +1,4 @@
-<!-- last-checkup: 2026-10-22 -->
+<!-- last-checkup: 2026-11-30 -->
 <!-- Line budget: keep this file under 150 lines. /checkup enforces it. -->
 # SeatRush — CLAUDE.md
 

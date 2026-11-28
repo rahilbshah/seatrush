@@ -1,4 +1,4 @@
-<!-- last-reviewed: 2026-10-22 -->
+<!-- last-reviewed: 2026-11-30 -->
 # Global conventions (apply to every service)
 
 Each rule says what to do, why, and where it came from. Delete a rule when its reason

@@ -2,7 +2,7 @@
 paths:
   - "frontend/**"
 ---
-<!-- last-reviewed: 2026-10-22 -->
+<!-- last-reviewed: 2026-11-30 -->
 # Component: frontend (app)
 
 **Purpose:** the React SPA for fans and organizers.
