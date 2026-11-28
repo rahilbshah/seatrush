@@ -47,7 +47,7 @@ def parse_date(text: str, key: str) -> date | None:
 
 def section(text: str, heading: str) -> str:
     """Return the body of a '## heading' section (until the next '## ')."""
-    m = re.search(rf"^## {re.escape(heading)}.*?$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    m = re.search(rf"^## {re.escape(heading)}.*?$(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
     return m.group(1) if m else ""
 
 
@@ -85,10 +85,10 @@ def main() -> None:
     if phase_m:
         num, name = phase_m.group(1), phase_m.group(2).strip()
         roadmap = read(ROOT / "docs" / "ROADMAP.md")
-        phase_body = re.search(rf"^## Phase {num}\b.*?(?=^## |\Z)", roadmap, re.M | re.S)
+        phase_body = re.search(rf"^## Phase {num}\b.*?(?=^## |\Z)", roadmap, re.MULTILINE | re.DOTALL)
         if phase_body:
-            done = len(re.findall(r"^- \[x\]", phase_body.group(0), re.M | re.I))
-            todo = len(re.findall(r"^- \[ \]", phase_body.group(0), re.M))
+            done = len(re.findall(r"^- \[x\]", phase_body.group(0), re.MULTILINE | re.IGNORECASE))
+            todo = len(re.findall(r"^- \[ \]", phase_body.group(0), re.MULTILINE))
             info.append(f"Current phase: Phase {num} — {name} ({done}/{done + todo} tasks done).")
             if todo == 0 and done > 0:
                 issues.append(f"All Phase {num} tasks are ticked: check exit criteria and update 'Current phase'.")
