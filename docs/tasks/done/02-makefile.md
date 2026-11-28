@@ -73,5 +73,14 @@ test:
 
 ## Notes
 <!-- notes:start -->
-(Claude writes here in watch mode.)
+Updated 13:04 (watch mode)
+**Status:**
+- ✅ `make up` / `make down` (`docker compose`)
+- ✅ `make logs` follows the backend logs
+- ✅ `make test` → 9 passed
+- ✅ `make lint` → ruff, `ruff format --check`, mypy all pass; proven to fail on bad code
+- ✅ `make` alone prints the list of targets
+- ✅ All targets phony
+
+All done. Committed by Claude.
 <!-- notes:end -->
