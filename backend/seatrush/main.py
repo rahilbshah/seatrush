@@ -1,13 +1,26 @@
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
 import uvicorn
 from fastapi import FastAPI
 
 from seatrush.core.config import get_settings
+from seatrush.core.database import engine
 from seatrush.routers import health
 
 settings = get_settings()
 
-app = FastAPI(title=settings.app_name)
 
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+    """Lifespan context manager for FastAPI app."""
+    # Startup code here (if needed)
+    yield
+    await engine.dispose()  # Dispose of the engine on shutdown
+    # Shutdown code here (if needed)
+
+
+app = FastAPI(title=settings.app_name, lifespan=lifespan)
 app.include_router(health.router)
 
 if __name__ == "__main__":

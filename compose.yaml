@@ -39,6 +39,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    volumes:
+      - ./backend/seatrush:/app/seatrush
     ports:
       - "8000:8000"
     healthcheck:

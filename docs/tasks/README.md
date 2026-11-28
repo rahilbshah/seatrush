@@ -28,8 +28,8 @@ These studies are on students, not senior engineers, so treat them as a guide.
 |---|---|---|---|
 | 00 | Decide ADR-0002 (structure): Option A, written by Claude | ★ | done |
 | 01 | [Docker Compose: Postgres + Redis + backend, with health checks](done/01-compose.md) | ★ | done |
-| 02 | [Makefile: up, down, logs, test, lint](in-progress/02-makefile.md) | ★ | in progress |
-| 03 | [Async SQLAlchemy engine + session; `/readyz` checks Postgres](todo/03-database-readyz.md) | ★★ | todo |
+| 02 | [Makefile: up, down, logs, test, lint](todo/02-makefile.md) | ★ | todo |
+| 03 | [Async SQLAlchemy engine + session; `/readyz` checks Postgres](done/03-database-readyz.md) | ★★ | done |
 | 04 | Redis client; `/readyz` checks Redis; the "Break it" experiment | ★★ | |
 | 05 | Alembic + first migration (`users`) | ★★ | |
 | 06 | pytest against a real Postgres, isolated per test | ★★ | |

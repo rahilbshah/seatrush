@@ -8,7 +8,7 @@ is gone, without killing the task. Mixing the two is a classic way to turn a DB 
 a restart storm.
 **Roadmap:** Phase 0 backend scaffold: "`/readyz` (checks Postgres and Redis)". Redis
 comes in task 04.
-**New dependencies:** `sqlalchemy` (2.1.6) and `asyncpg` (0.32.0), latest on PyPI
+**New dependencies:** `sqlalchemy[asyncio]` (2.1.6, the extra adds `greenlet`) and `asyncpg` (0.32.0), latest on PyPI
 2026-10-25. Both are in the stack (`CLAUDE.md`). Say yes in chat before `uv add`.
 
 ## Done when
@@ -24,7 +24,7 @@ comes in task 04.
 - [ ] ruff, mypy (strict) and pytest pass.
 
 ## Your steps
-1. `uv add sqlalchemy asyncpg` (after the yes).
+1. Done by Claude 2026-10-25: `uv add "sqlalchemy[asyncio]" asyncpg`.
 2. Add `database_url` to `Settings`.
 3. `core/database.py`: engine, session factory, `get_session` dependency.
 4. `routers/health.py`: add `/readyz` next to `/healthz`.
@@ -103,5 +103,15 @@ async def get_session() -> AsyncIterator[AsyncSession]:
 
 ## Notes
 <!-- notes:start -->
-(Claude writes here in watch mode.)
+Updated 2026-11-28 (watch mode)
+**Status:**
+- ✅ `database_url` setting
+- ✅ One engine + `async_sessionmaker` + `get_db` per request
+- ✅ Timeouts: connect 5 s, query 2 s; `/readyz` 2 s
+- ✅ `/readyz`: 200 ready / 503 unready, no error text
+- ✅ Engine disposed on shutdown; app starts even when the DB is down
+- ✅ Tests: 9 pass
+- ✅ ruff, format, mypy (strict): clean
+
+All done. Next: commit, move this file to `done/`.
 <!-- notes:end -->
