@@ -9,8 +9,9 @@ stops being true.
   Decimal-as-string in APIs. *Why: floats lose paise (0.1 + 0.2 ≠ 0.3).* (setup)
 - Timestamps are timezone-aware **UTC** in storage and APIs (ISO 8601 with `Z`); convert
   to IST only in the UI. *Why: servers and DBs in other regions.* (setup)
-- Public IDs are **UUIDs**; internal integer keys never leave the service.
-  *Why: sequential IDs leak volume and invite scraping.* (setup)
+- Primary keys are **UUIDs** (`gen_random_uuid()`), one id per row, safe to show in APIs.
+  *Why: sequential IDs leak volume and invite scraping.* Revisit with UUIDv7 if the
+  Phase 1 seed shows slow inserts (Postgres 18 / Python 3.14 have it built in). (Rahil, 2026-11-30)
 - Every table has `created_at` and `updated_at`. (setup)
 
 ## APIs
