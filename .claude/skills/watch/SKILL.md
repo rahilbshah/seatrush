@@ -29,7 +29,11 @@ Rahil writes the code. You watch and keep his task's **Notes** section current.
    - **Nudge:** one sentence, hint level 1 only: where to look or what question to ask
      yourself. Never code, never the answer.
 4. Say nothing in chat unless something is ❌ for 3 saves in a row, a security/data-loss
-   risk appears, or every "Done when" item is ✅ (then say so and suggest `/review`).
+   risk appears, or every "Done when" item is ✅.
+5. When every item is ✅ and ruff, mypy and pytest pass: move the task file to `done/`,
+   update the board, and commit the task's files without asking (Conventional Commits;
+   never `.env`, `.continue/` or files unrelated to the task). Then tell Rahil the commit
+   hash. Never push. (Rahil, 2026-11-28)
 
 ## Rules
 - **Never edit Rahil's code**, and never edit the task file outside the notes markers.

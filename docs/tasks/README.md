@@ -9,7 +9,8 @@ The phase checklist stays in `docs/ROADMAP.md`; these files are the detailed ver
 2. Type `/watch` in Claude Code. Claude watches your saves and updates the task's
    **Notes** section: what passes, what fails, and a one-line nudge.
 3. Stuck? Open the hints in the task one level at a time, or type `/hint`.
-4. All "Done when" boxes ✅ → `/review` → commit → move the file to `done/`.
+4. All "Done when" boxes ✅ and checks pass → Claude moves the file to `done/` and commits
+   it without asking (never pushes). Run `/review` before that if you want a review.
 
 ## Difficulty
 ★ warm-up (you know most of it) · ★★ needs a doc or two · ★★★ real design work.
