@@ -33,7 +33,7 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | 03 | [Async SQLAlchemy engine + session; `/readyz` checks Postgres](done/03-database-readyz.md) | ★★ | done |
 | 04 | [Redis client; `/readyz` checks Redis; the "Break it" experiment](done/04-redis-readyz.md) | ★★ | done |
 | 05 | [Alembic + first migration (`users`)](done/05-alembic-users.md) | ★★ | done |
-| 06 | pytest against a real Postgres, isolated per test | ★★ | |
+| 06 | [pytest against a real Postgres, isolated per test](in-progress/06-pytest-postgres.md) | ★★ | in progress |
 | 07 | GitHub Actions CI (ruff, mypy, pytest with Postgres) | ★★ | |
 | 08 | Import boundaries with import-linter | ★★ | |
 | 09 | Auth decision: you choose JWT + refresh rotation or Redis sessions and defend it in chat; Claude writes the ADR | ★★ | |
