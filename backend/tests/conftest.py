@@ -3,7 +3,7 @@ from collections.abc import AsyncIterator
 
 import pytest
 from alembic.config import Config
-from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 from testcontainers.community.postgres import PostgresContainer
 
@@ -61,4 +61,12 @@ async def db_connection() -> AsyncIterator[AsyncConnection]:
     await engine.dispose()
 
 
-# TODO(Rahil): db_session fixture. See docs/tasks/in-progress/06-pytest-postgres.md, step 2.
+# Written by Rahil (task 06): a session joined to the test transaction as a savepoint, so even
+# a database error inside a test leaves the outer transaction (and its rollback) in charge.
+@pytest.fixture
+async def db_session(db_connection: AsyncConnection) -> AsyncIterator[AsyncSession]:
+    session = AsyncSession(
+        bind=db_connection, expire_on_commit=False, join_transaction_mode="create_savepoint"
+    )
+    yield session
+    await session.close()

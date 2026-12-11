@@ -31,7 +31,7 @@ yourself at least once; those are the core of this phase.
 - [ ] Multi-stage Dockerfile for the API (non-root user, small image)
 - [ ] `frontend/`: React + Vite + TS app that calls `/healthz` through TanStack Query
 - [ ] Makefile: `up`, `down`, `test`, `lint`, `migrate`, `seed`
-- [ ] pytest setup with a real Postgres test database (not SQLite) and per-test isolation
+- [x] pytest setup with a real Postgres test database (not SQLite) and per-test isolation
 - [ ] GitHub Actions CI: ruff, mypy, pytest (with a Postgres service), web lint + typecheck + build
 - [ ] Boundary enforcement in CI: import-linter contracts for the API, ESLint
       `import/no-restricted-paths` for the web app (rules in `.claude/rules/structure.md`)

@@ -36,7 +36,13 @@ isolation".
 
 **Think first:** the code under test will call `session.commit()`. Normally that ends the
 transaction for real. How can a commit inside the test *not* escape the outer transaction
-that `db_connection` rolls back? (Hint level 2 names the setting.)
+that `db_connection` rolls back?
+*(Tested 2026-12-11. Commit and rollback behave the same with the default
+`join_transaction_mode` ("conditional_savepoint") and with "create_savepoint". The
+difference is a **database error** inside a test, like a duplicate email: with the default,
+the error ends the outer transaction, and the fixture's rollback no longer covers the test
+(SQLAlchemy warns "transaction already deassociated from connection"). With
+"create_savepoint" the outer transaction stays open. So set it.)*
 
 ## Check yourself
 ```
@@ -53,8 +59,8 @@ make this time is a session instead of a connection.
 <details><summary>Level 2: concept + docs</summary>
 
 - A session can *join* a transaction that's already open on a connection. With
-  `join_transaction_mode="create_savepoint"`, the session's `commit()` only releases a
-  savepoint; the outer transaction (and its rollback) stays in charge.
+  `join_transaction_mode="create_savepoint"`, even a database error inside the test only
+  rolls back to a savepoint; the outer transaction (and the fixture's rollback) stays in charge.
   [SQLAlchemy: Joining a Session into an External Transaction](https://docs.sqlalchemy.org/en/21/orm/session_transaction.html#joining-a-session-into-an-external-transaction-such-as-for-test-suites)
 - Async fixtures and tests run with anyio's plugin (already installed):
   [anyio testing](https://anyio.readthedocs.io/en/stable/testing.html)
@@ -76,7 +82,7 @@ async def db_session(db_connection) -> AsyncIterator[AsyncSession]:
 async def db_session(db_connection: AsyncConnection) -> AsyncIterator[AsyncSession]:
     session = AsyncSession(
         bind=db_connection,
-        # TODO(Rahil): the setting that turns commit() into "release a savepoint"
+        # TODO(Rahil): the setting that keeps the outer transaction alive after an error
         expire_on_commit=False,
     )
     yield session
@@ -86,11 +92,13 @@ async def db_session(db_connection: AsyncConnection) -> AsyncIterator[AsyncSessi
 
 ## Notes
 <!-- notes:start -->
-Updated 2026-12-03 (watch mode)
+Updated 2026-12-11 (watch mode)
 **Status:**
-- ✅ `make test` starts the test Postgres by itself: 11 pass, ~4 s total (Claude's part)
-- ⏳ `db_session` fixture (yours, step 2)
-- ⏳ commit inside a test still rolled back
-- ⏳ same-email tests (Claude writes them after your fixture)
-- ✅ `make lint`
+- ✅ `make test` starts its own Postgres (it also passed today while the dev Postgres was stopped)
+- ✅ `db_session` (Rahil): bound to `db_connection`, `create_savepoint`, closed after the test
+- ✅ commit inside a test is rolled back after the test
+- ✅ same-email tests pass; no SQLAlchemy warnings even with `-W error::sqlalchemy.exc.SAWarning`
+- ✅ `make lint` · `make test`: 15 passed
+
+All done. Committed by Claude.
 <!-- notes:end -->
