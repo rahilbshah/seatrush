@@ -34,7 +34,7 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | 04 | [Redis client; `/readyz` checks Redis; the "Break it" experiment](done/04-redis-readyz.md) | ★★ | done |
 | 05 | [Alembic + first migration (`users`)](done/05-alembic-users.md) | ★★ | done |
 | 06 | [pytest against a real Postgres, isolated per test](done/06-pytest-postgres.md) | ★★ | done |
-| 07 | GitHub Actions CI (ruff, mypy, pytest with Postgres) | ★★ | |
+| 07 | [GitHub Actions CI (ruff, mypy, pytest with Postgres)](in-progress/07-github-actions-ci.md) | ★★ | in progress |
 | 08 | Import boundaries with import-linter | ★★ | |
 | 09 | Auth decision: you choose JWT + refresh rotation or Redis sessions and defend it in chat; Claude writes the ADR | ★★ | |
 | 10 | Register / login / logout / me, argon2 hashing | ★★★ | |
