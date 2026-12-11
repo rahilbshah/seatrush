@@ -38,3 +38,5 @@ plugins = ["pydantic.mypy"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# A broken test transaction setup only warns; make it fail the run instead (task 06).
+filterwarnings = ["error::sqlalchemy.exc.SAWarning"]
