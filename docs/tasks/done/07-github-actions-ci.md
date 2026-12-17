@@ -101,13 +101,13 @@ execute all commands in and look for files such as pyproject.toml".)
 <!-- notes:start -->
 Updated 2026-12-17 (watch mode)
 **Status:**
-- ✅ triggers · ✅ pinned versions · ✅ uv cache · ✅ `ubuntu-24.04`
-- ✅ steps: checkout → setup-uv → `uv sync --locked` (in `backend/`) → `make test` →
-  `make lint` (from the root). Claude ran the same three commands in the same folders:
-  `Checked 44 packages` · 15 passed · lint clean.
-- ⏳ green run on GitHub (commit + `git push`)
-- ⏳ red pull request (proof)
-- ⏳ explain each line
+- ✅ `.github/workflows/ci.yml` runs on push to `main` and on pull requests
+- ✅ one job on `ubuntu-24.04`: checkout → setup-uv → `uv sync --locked` → test → lint
+- ✅ actions pinned to exact versions · ✅ uv cache on
+- ✅ green: run 50061749938 on `main` (all steps success)
+- ✅ red: PR #1 failed at "Run lint" (run 50062248057); closed unmerged, branch deleted
+- ✅ explained back: `on:` ✅, working directories ✅; `--locked` and pinning taught
+  (see chat 2026-12-17)
 
-Optional: lint before test fails faster on typos. Your order works too.
+All done. Committed by Claude.
 <!-- notes:end -->
