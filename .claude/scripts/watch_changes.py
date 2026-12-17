@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 WATCHED = ["backend", "frontend", "infra", "docs/adr", "compose.yaml", "Makefile", ".github"]
 IGNORED_DIRS = {".venv", "node_modules", "__pycache__", ".mypy_cache", ".ruff_cache",
-                ".pytest_cache", "dist", "build", ".git"}
+                ".pytest_cache", "dist", "build", ".git", ".import_linter_cache"}
 POLL_SECONDS = 1.0
 DEBOUNCE_SECONDS = 3.0
 
