@@ -26,5 +26,5 @@ test:
 	cd backend && uv run pytest
 
 lint:
-	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy .
+	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy . && uv run lint-imports
 

@@ -35,7 +35,7 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | 05 | [Alembic + first migration (`users`)](done/05-alembic-users.md) | ★★ | done |
 | 06 | [pytest against a real Postgres, isolated per test](done/06-pytest-postgres.md) | ★★ | done |
 | 07 | [GitHub Actions CI (ruff, mypy, pytest with Postgres)](done/07-github-actions-ci.md) | ★★ | done |
-| 08 | Import boundaries with import-linter | ★★ | |
+| 08 | Import boundaries with import-linter (Claude wrote it at Rahil's request) | ★★ | done |
 | 09 | Auth decision: you choose JWT + refresh rotation or Redis sessions and defend it in chat; Claude writes the ADR | ★★ | |
 | 10 | Register / login / logout / me, argon2 hashing | ★★★ | |
 | 11 | Frontend scaffold; calls `/healthz` with TanStack Query | ★★ | |
