@@ -26,7 +26,7 @@ Domains: auth, venues, events, inventory, orders, payments, tickets, ...
 - One file per domain in each layer (`services/orders.py`, `repositories/orders.py`).
   No `utils.py` or `helper/` dumping grounds. (ADR-0002)
 - Imports only go down: routers → services → repositories → models. `core/` imports
-  nothing else from `seatrush/`. To be enforced by import-linter in CI (task 08). (ADR-0002)
+  nothing else from `seatrush/`. Enforced by import-linter in `make lint` and CI. (ADR-0002)
 - A file past ~400 lines becomes a subfolder (`services/orders/`). (ADR-0002)
 - Services own transactions. Repositories never commit. (setup)
 - Request/response schemas are separate from DB models; never return a model directly.

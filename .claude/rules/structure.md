@@ -17,7 +17,7 @@ Full guide with reasons: `docs/PROJECT_STRUCTURE.md`. Decision: ADR-0002.
   one file per domain in each (`services/orders.py`). No `utils.py` or `helper/`
   dumping grounds. (ADR-0002)
 - Backend imports only go down: routers → services → repositories → models.
-  `seatrush/core/` imports nothing else from `seatrush/`. To be enforced by import-linter (task 08). (ADR-0002)
+  `seatrush/core/` imports nothing else from `seatrush/`. Enforced by import-linter in `make lint` and CI. (ADR-0002)
 - Frontend code is organized by type: `frontend/src/{pages,components,hooks,services,types,lib}/`.
   Pages compose components and hooks; components never import pages. No barrel
   `index.ts` files. (ADR-0002)

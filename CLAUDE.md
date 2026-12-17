@@ -59,7 +59,8 @@ Read these when relevant. Don't load them all every session.
 - API: Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2.x async, Alembic, uv, ruff, mypy, pytest
 - Web: React + TypeScript + Vite, TanStack Query, React Router, Tailwind
 - Data: PostgreSQL 16, Redis 7 · Load tests: k6 · Local: Docker Compose · CI: GitHub Actions
-- Decided later by ADR: broker, observability stack, AWS compute, auth, AI model/framework
+- Auth: server-side sessions in Redis, httpOnly cookie, argon2 passwords (ADR-0003)
+- Decided later by ADR: broker, observability stack, AWS compute, AI model/framework
 
 ## Commands (Makefile is a Phase 0 task)
 `make up` · `make down` · `make test` · `make lint` · `make migrate` · `make seed` ·
