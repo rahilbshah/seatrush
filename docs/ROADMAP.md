@@ -35,7 +35,7 @@ yourself at least once; those are the core of this phase.
 - [ ] GitHub Actions CI: ruff, mypy, pytest (with a Postgres service), web lint + typecheck + build
 - [ ] Boundary enforcement in CI: import-linter contracts for the API, ESLint
       `import/no-restricted-paths` for the web app (rules in `.claude/rules/structure.md`)
-- [ ] `/adr auth approach` → write the auth ADR (JWT + refresh rotation vs Redis sessions)
+- [x] `/adr auth approach` → write the auth ADR (JWT + refresh rotation vs Redis sessions)
 - [ ] Register / login / logout / me, with argon2 password hashing and tests
 - [ ] Frontend: login and register pages, protected route
 
