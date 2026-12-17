@@ -6,6 +6,7 @@ from fastapi import FastAPI
 
 from seatrush.core.config import get_settings
 from seatrush.core.database import engine
+from seatrush.core.errors import register_error_handlers
 from seatrush.core.redis import get_redis_client
 from seatrush.routers import health
 
@@ -24,6 +25,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
+register_error_handlers(app)
 app.include_router(health.router)
 
 if __name__ == "__main__":
