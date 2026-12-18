@@ -1,4 +1,4 @@
-<!-- last-checkup: 2026-11-30 -->
+<!-- last-checkup: 2026-12-18 -->
 <!-- Line budget: keep this file under 150 lines. /checkup enforces it. -->
 # SeatRush — CLAUDE.md
 
@@ -62,10 +62,10 @@ Read these when relevant. Don't load them all every session.
 - Auth: server-side sessions in Redis, httpOnly cookie, argon2 passwords (ADR-0003)
 - Decided later by ADR: broker, observability stack, AWS compute, AI model/framework
 
-## Commands (Makefile is a Phase 0 task)
-`make up` · `make down` · `make test` · `make lint` · `make migrate` · `make seed` ·
-`make loadtest SCENARIO=<name>`
-Until they exist, say they are a Phase 0 task. Don't invent alternatives.
+## Commands (run `make help` for the list)
+`make up` · `make down` · `make logs` · `make migrate` · `make test` · `make lint`
+Not built yet: `make seed` (with the Phase 1 seed script) and `make loadtest SCENARIO=<name>`
+(Phase 1). Until they exist, say so. Don't invent alternatives.
 
 ## Do not
 - Add a dependency without asking first.

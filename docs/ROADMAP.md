@@ -22,17 +22,17 @@ yourself at least once; those are the core of this phase.
 
 - [x] `git init` and commit the setup kit as the first commit
 - [x] Read `docs/PROJECT_STRUCTURE.md`; accept, change or reject ADR-0002 (write your reasoning)
-- [ ] Monorepo layout per ADR-0002; `.gitignore` (Claude's searches respect it, so it
+- [x] Monorepo layout per ADR-0002; `.gitignore` (Claude's searches respect it, so it
       also keeps build output out of Claude's context), `.env.example`, `README.md`
 - [x] `backend/` with `uv`; FastAPI app (flat `main.py`, no factory); config via `pydantic-settings`
 - [x] `/healthz` (liveness) and `/readyz` (readiness: checks DB and Redis). Know the difference.
 - [x] Async SQLAlchemy session handling + Alembic; first migration (`users` table)
 - [ ] Docker Compose: api, web, postgres, redis, each with a health check
-- [ ] Multi-stage Dockerfile for the API (non-root user, small image)
+- [x] Multi-stage Dockerfile for the API (non-root user, small image)
 - [ ] `frontend/`: React + Vite + TS app that calls `/healthz` through TanStack Query
 - [ ] Makefile: `up`, `down`, `test`, `lint`, `migrate`, `seed`
 - [x] pytest setup with a real Postgres test database (not SQLite) and per-test isolation
-- [ ] GitHub Actions CI: ruff, mypy, pytest (with a Postgres service), web lint + typecheck + build
+- [ ] GitHub Actions CI: ruff, mypy, pytest (Postgres via testcontainers), web lint + typecheck + build
 - [ ] Boundary enforcement in CI: import-linter contracts for the API, ESLint
       `import/no-restricted-paths` for the web app (rules in `.claude/rules/structure.md`)
 - [x] `/adr auth approach` → write the auth ADR (JWT + refresh rotation vs Redis sessions)
@@ -78,7 +78,7 @@ interleaving of two requests that caused it.
 **You'll practice:** structured logging, metrics, tracing, SLOs, query analysis.
 
 - [ ] `/adr observability stack` (e.g. OpenTelemetry → Prometheus + Grafana + Tempo/Jaeger)
-- [ ] Structured JSON logs with a request ID on every line; propagate it to the frontend
+- [ ] Structured JSON logs (`core/logging.py`) with a request ID on every line; propagate it to the frontend
 - [ ] RED metrics middleware (rate, errors, duration) per route
 - [ ] OpenTelemetry traces across API → Postgres → Redis
 - [ ] Grafana dashboard as code in `infra/observability/`: RED per route, DB pool usage, p50/p95/p99

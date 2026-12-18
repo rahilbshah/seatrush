@@ -24,15 +24,15 @@ frontend/src/
   never import pages. Enforced by ESLint `import/no-restricted-paths`. (ADR-0002)
 - Import files directly; no barrel `index.ts` files. *Why: they interfere with Vite tree
   shaking (bulletproof-react).* (ADR-0002)
-- File names kebab-case (`seat-grid.tsx`); component names PascalCase.
+- File names kebab-case (`seat-grid.tsx`); component names PascalCase. (setup)
 - TypeScript `strict: true`; no `any` without a comment explaining why. (setup)
 - All server data goes through TanStack Query hooks in `hooks/`, which call `services/`;
   no `fetch` inside components or pages. (setup)
-- API base URL comes from `import.meta.env.VITE_API_URL` via `src/lib/config.ts`.
-- Format money (paise → ₹) and dates (UTC → IST) only at display time, in one helper each.
-- Never trust the client for prices or availability; the UI only displays what the API says.
-- Handle loading, error and empty states for every query.
-- From Phase 6: respect `Retry-After` on 429/503 and back off.
+- API base URL comes from `import.meta.env.VITE_API_URL` via `src/lib/config.ts`. (setup)
+- Format money (paise → ₹) and dates (UTC → IST) only at display time, in one helper each. (setup)
+- Never trust the client for prices or availability; the UI only displays what the API says. (setup)
+- Handle loading, error and empty states for every query. (setup)
+- From Phase 6: respect `Retry-After` on 429/503 and back off. (setup)
 
 ## Parameters
 | Parameter | Value | Why / proven by |
