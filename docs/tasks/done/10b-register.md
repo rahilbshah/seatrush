@@ -104,7 +104,20 @@ async def register(session: AsyncSession, data: RegisterRequest) -> User:
 
 ## Notes
 <!-- notes:start -->
-Updated 2026-12-17 (watch mode)
-**Status:** all ⏳. Ready: `core/errors.py` (Claude, commit `ead40a1`) gives `AppError`;
-`core/security.py` (yours) gives `hash_password`.
+Updated 22:06 (watch mode) — **done**
+**Status:**
+- ✅ `schemas/auth.py`: `RegisterRequest` validates email (lowercased) and password (8–128);
+  `UserResponse` reads from the model and never has the password
+- ✅ `repositories/users.py`: `get_by_email`, `get_by_username`, `add`; no commit
+- ✅ `services/auth.py`: up-front checks → `EmailTaken` / `UsernameTaken` (409); argon2 hash;
+  commit; the race → rollback, re-check, the right 409, or re-raise when unexplained
+- ✅ `routers/auth.py`: `POST /auth/register` → 201 `UserResponse`; no `try`, no SQL
+- ✅ Router included in `main.py`
+- ✅ Concurrent duplicate sign-up → one 201 + one 409 (fails 3/3 runs without the race handling)
+- ✅ `make lint` (ruff, format, mypy, import-linter) and `make test` (31 passed)
+
+**Beyond "Done when" (Rahil's own additions):** lowercase emails, `UsernameTaken`, re-checking
+after rollback to report the right conflict.
+
+**Tests (Claude):** `tests/routers/test_auth.py`, `tests/services/test_auth.py`.
 <!-- notes:end -->

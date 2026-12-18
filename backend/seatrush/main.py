@@ -8,7 +8,7 @@ from seatrush.core.config import get_settings
 from seatrush.core.database import engine
 from seatrush.core.errors import register_error_handlers
 from seatrush.core.redis import get_redis_client
-from seatrush.routers import health
+from seatrush.routers import auth, health
 
 settings = get_settings()
 
@@ -27,7 +27,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
 register_error_handlers(app)
 app.include_router(health.router)
-
+app.include_router(auth.router, prefix="/auth")
 if __name__ == "__main__":
     uvicorn.run(
         "seatrush.main:app",
