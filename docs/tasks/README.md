@@ -37,7 +37,7 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | 07 | [GitHub Actions CI (ruff, mypy, pytest with Postgres)](done/07-github-actions-ci.md) | ★★ | done |
 | 08 | Import boundaries with import-linter (Claude wrote it at Rahil's request) | ★★ | done |
 | 09 | Auth decision: Redis sessions ([ADR-0003](../adr/0003-auth-sessions-in-redis.md)) | ★★ | done |
-| 10 | Register / login / logout / me, argon2 hashing: [10a hashing](done/10a-password-hashing.md) ✅ → [10b register](done/10b-register.md) ✅ → [10c login/logout](done/10c-login-logout.md) ✅ → [10d me](in-progress/10d-me.md) | ★★★ | 10d in progress |
+| 10 | Register / login / logout / me, argon2 hashing: [10a hashing](done/10a-password-hashing.md) ✅ → [10b register](done/10b-register.md) ✅ → [10c login/logout](done/10c-login-logout.md) ✅ → [10d me](done/10d-me.md) ✅ | ★★★ | done |
 | 11 | Frontend scaffold; calls `/healthz` with TanStack Query | ★★ | |
 | 12 | Frontend login/register pages + protected route | ★★★ | |
 | 13 | `start.sh` with local/prod modes (gunicorn in prod); remove `--reload` from the Dockerfile `CMD` | ★★ | before first deploy |

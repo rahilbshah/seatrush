@@ -36,7 +36,7 @@ yourself at least once; those are the core of this phase.
 - [ ] Boundary enforcement in CI: import-linter contracts for the API, ESLint
       `import/no-restricted-paths` for the web app (rules in `.claude/rules/structure.md`)
 - [x] `/adr auth approach` → write the auth ADR (JWT + refresh rotation vs Redis sessions)
-- [ ] Register / login / logout / me, with argon2 password hashing and tests
+- [x] Register / login / logout / me, with argon2 password hashing and tests
 - [ ] Frontend: login and register pages, protected route
 
 **Break it:** stop Postgres while the API is running. What do `/healthz`, `/readyz` and a

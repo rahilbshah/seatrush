@@ -226,3 +226,75 @@ async def test_logout_without_a_session_is_not_an_error(use_test_redis: Redis) -
         response = await c.post("/auth/logout")
 
     assert response.status_code == 204
+
+
+# --- who's logged in: GET /auth/me (task 10d) ---
+
+
+async def test_me_returns_the_logged_in_user(
+    use_test_session: AsyncSession, use_test_redis: Redis
+) -> None:
+    async with client() as c:
+        registered = await c.post("/auth/register", json=signup())
+        await c.post("/auth/login", json=LOGIN)
+        response = await c.get("/auth/me")
+
+    assert response.status_code == 200
+    assert response.json() == registered.json()
+
+
+@pytest.mark.parametrize("cookie", [None, "made-up-session-id"])
+async def test_me_without_a_real_session_gets_401(
+    use_test_redis: Redis, cookie: str | None
+) -> None:
+    async with client() as c:
+        if cookie is not None:
+            c.cookies.set("session_id", cookie)
+        response = await c.get("/auth/me")
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "NOT_AUTHENTICATED"
+
+
+async def test_me_after_logout_gets_401(
+    use_test_session: AsyncSession, use_test_redis: Redis
+) -> None:
+    async with client() as c:
+        await c.post("/auth/register", json=signup())
+        session_id = (await c.post("/auth/login", json=LOGIN)).cookies["session_id"]
+        await c.post("/auth/logout")
+        c.cookies.set("session_id", session_id)  # someone kept a copy of the cookie
+        response = await c.get("/auth/me")
+
+    assert response.status_code == 401
+
+
+async def test_deleting_the_session_in_redis_locks_the_user_out_on_the_next_request(
+    use_test_session: AsyncSession, use_test_redis: Redis
+) -> None:
+    """The point of ADR-0003: a ban is one Redis delete, and it works at once."""
+    async with client() as c:
+        await c.post("/auth/register", json=signup())
+        session_id = (await c.post("/auth/login", json=LOGIN)).cookies["session_id"]
+        assert (await c.get("/auth/me")).status_code == 200
+
+        await use_test_redis.delete(f"session:{session_id}")  # the "ban"
+        response = await c.get("/auth/me")
+
+    assert response.status_code == 401
+
+
+async def test_session_of_a_deleted_user_gets_401_and_is_removed(
+    use_test_session: AsyncSession, use_test_redis: Redis
+) -> None:
+    async with client() as c:
+        await c.post("/auth/register", json=signup())
+        session_id = (await c.post("/auth/login", json=LOGIN)).cookies["session_id"]
+
+        user = await use_test_session.scalar(select(User).where(User.email == LOGIN["email"]))
+        await use_test_session.delete(user)
+        await use_test_session.flush()
+        response = await c.get("/auth/me")
+
+    assert response.status_code == 401
+    assert await use_test_redis.exists(f"session:{session_id}") == 0

@@ -97,5 +97,22 @@ routers/auth.py
 
 ## Notes
 <!-- notes:start -->
-(Claude writes here in watch mode.)
+Updated 11:58 (watch mode) — **done**
+**Status:**
+- ✅ `repositories/users.py`: `get_by_id(db, user_id: UUID)`
+- ✅ `services/auth.py`: `NotAuthenticated` (401) and `get_current_user`: no cookie, unknown or
+  expired session, deleted user → the same "Not logged in."; a deleted user's leftover
+  session is deleted too (your addition)
+- ✅ `routers/auth.py`: `current_user` dependency + `CurrentUser` alias (built on
+  `get_session_id_from_cookie`); `GET /auth/me` is `async def me(user: CurrentUser)`
+- ✅ Tests (Claude): 6 new in `tests/routers/test_auth.py`; removing the leftover-session
+  cleanup makes 1 fail
+- ✅ `make lint` and `make test` (**43 passed**)
+- ✅ Check yourself against the running stack: login → `/me` 200 with the user; no cookie →
+  401 `NOT_AUTHENTICATED`; `redis-cli del session:<id>` → the same cookie gets 401 at once
+
+**Your own choices:** one message for all 401s; deleting the dead session; the helpers grouped
+at the top of the router.
+
+**Roadmap:** "Register / login / logout / me, with argon2 password hashing and tests" is done.
 <!-- notes:end -->

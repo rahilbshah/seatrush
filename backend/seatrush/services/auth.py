@@ -10,7 +10,8 @@ from seatrush.core.security import DUMMY_HASH, hash_password, verify_password
 from seatrush.models.user import User
 from seatrush.repositories.sessions import create as create_session
 from seatrush.repositories.sessions import delete as delete_session
-from seatrush.repositories.users import add, get_by_email, get_by_username
+from seatrush.repositories.sessions import get_user_id
+from seatrush.repositories.users import add, get_by_email, get_by_id, get_by_username
 from seatrush.schemas.auth import LoginRequest, RegisterRequest
 
 
@@ -29,6 +30,11 @@ class UsernameTaken(AppError):
 class InvalidCredentials(AppError):
     status_code = 401
     code = "INVALID_CREDENTIALS"
+
+
+class NotAuthenticated(AppError):
+    status_code = 401
+    code = "NOT_AUTHENTICATED"
 
 
 async def register_user(db: AsyncSession, data: RegisterRequest) -> User:
@@ -77,3 +83,20 @@ async def logout(redis: Redis, session_id: str | None) -> None:
 
     if session_id is not None:
         await delete_session(redis, session_id)
+
+
+async def get_current_user(db: AsyncSession, redis: Redis, session_id: str | None) -> User:
+    """Get the currently authenticated user based on the session ID."""
+    if session_id is None:
+        raise NotAuthenticated("Not logged in.")
+
+    user_id = await get_user_id(redis, session_id)
+    if user_id is None:
+        raise NotAuthenticated("Not logged in.")
+
+    user = await get_by_id(db, user_id)
+    if user is None:
+        await delete_session(redis, session_id)
+        raise NotAuthenticated("Not logged in.")
+
+    return user
