@@ -32,6 +32,8 @@ dist/
 *.tfstate
 *.tfstate.*
 *.tfplan
+*.tfvars
+!*.tfvars.example
 crash.log
 
 # Claude Code personal settings

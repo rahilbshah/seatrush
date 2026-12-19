@@ -16,29 +16,33 @@ under Terraform instead of creating a second one.
 
 ## Decisions (defaults are fine)
 - **Region:** `ap-south-1` (Mumbai), your AWS CLI default. Budgets are global anyway.
-- **Bucket name:** globally unique, e.g. `seatrush-tfstate-<random>`. ⚠️ This repo is **public**
-  (GitHub's API answers without login), so don't put your account ID in committed files,
-  including the bucket name and import IDs.
+- **Bucket name:** globally unique. This repo is **public** (GitHub's API answers without login).
+  AWS says account IDs "are not considered secret, sensitive, or confidential information"
+  but "should be used and shared carefully"
+  ([AWS docs](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-identifiers.html)).
+  So an account ID in the bucket name is acceptable; a random suffix is the more careful option.
+  Your call. (Credentials are what must never be committed.)
 
 ## Done when
 **Part 1: the state bucket**
-- [ ] `infra/terraform/bootstrap/` (its own small config, **local** state): one S3 bucket with
+- [x] `infra/terraform/bootstrap/` (its own small config, **local** state): one S3 bucket with
       versioning on, server-side encryption, all public access blocked, and
       `prevent_destroy` so a stray `destroy` can't delete everyone's state.
-- [ ] `infra/terraform/envs/dev/`: `backend "s3"` pointing at that bucket, with
-      `use_lockfile = true` and `encrypt = true`. Provider pinned (`~> 6.75`), Terraform version
-      pinned. `terraform init` succeeds and `.terraform.lock.hcl` is committed.
+- [x] `infra/terraform/envs/dev/`: `backend "s3"` pointing at that bucket, with
+      `use_lockfile = true` and `encrypt = true`. Provider pinned (you chose `~> 6.0`; the lock
+      file pins 6.75.0), Terraform version pinned. `terraform init` succeeds and `.terraform.lock.hcl` is committed.
 
 **Part 2: D1 under Terraform**
-- [ ] `envs/dev` has an `aws_budgets_budget` matching your existing budget (amount, monthly,
-      the 3 alerts), brought in with an `import` block. `terraform plan` shows **no changes**
+- [x] `infra/terraform/account/` (changed from `envs/dev` on 2026-12-19: the budget is
+      account-wide and must survive a test-server `destroy`; no `default_tags`) has an
+      `aws_budgets_budget` matching your existing budget (amount, monthly, the 3 alerts),
+      brought in with an `import` block, plus `prevent_destroy`. `terraform plan` shows **no changes**
       after the import, and the state file appears in the bucket.
-- [ ] The import ID (`AccountID:BudgetName`) is **not** committed: remove the `import` block
-      after the import, or use the `terraform import` command instead.
+- [x] After the import, the `import` block is removed (it has done its job).
 
 **Both**
-- [ ] `terraform fmt -check -recursive` and `terraform validate` pass in both folders.
-- [ ] Every `apply` is confirmed by you in chat first (CLAUDE.md).
+- [x] `terraform fmt -check -recursive` and `terraform validate` pass in all three folders.
+- [x] Every `apply` is confirmed by you in chat first (CLAUDE.md).
 
 ## Your steps
 1. `bootstrap/`: versions + provider + bucket resources → `init`, `plan`, (you say yes) `apply`.
@@ -108,5 +112,16 @@ infra/terraform/
 
 ## Notes
 <!-- notes:start -->
-(Claude writes here in watch mode.)
+Updated 17:41 (watch mode)
+**Status: done.** Checked (read-only, 17:40):
+- ✅ Part 1: bootstrap bucket (versioning, AES256, public access block ×4, 90-day expiry,
+  `prevent_destroy`, `force_destroy = false`); `envs/dev` initialised on `dev/terraform.tfstate`.
+- ✅ Part 2: budget imported into `account/terraform.tfstate`; `tags = {}`, `tags_all = {}`;
+  `import` block removed; `terraform plan` → **"No changes."**
+- ✅ `prevent_destroy` on the budget works: `terraform plan -destroy` → "Error: Instance cannot be
+  destroyed".
+- ✅ `terraform fmt -check -recursive` passes; `validate` passes in `bootstrap/`, `envs/dev/`, `account/`.
+- ✅ Commit contents checked with `git add -n`: `.tf` files + 3 lock files + `.gitignore`;
+  no tfvars, state or plan files.
+- Leftover nit (cosmetic): two blank lines in `account/budget.tf` where the import block was.
 <!-- notes:end -->

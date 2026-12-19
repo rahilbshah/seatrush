@@ -47,8 +47,8 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | # | Task | ★ | Status |
 |---|---|---|---|
 | D1 | Budget alarm | ★ | done (existing console budget, checked 2026-12-19; brought under Terraform in D2) |
-| D2 | [Terraform remote state in S3 + budget under Terraform](in-progress/D2-terraform-state.md) | ★★★ | in progress |
-| D3 | `infra/terraform/` layout grows with D2 (`bootstrap/`, `envs/dev/`; `modules/` when needed) | ★ | with D2 |
+| D2 | [Terraform remote state in S3 + budget under Terraform](done/D2-terraform-state.md) | ★★★ | done (budget in `account/`, not `envs/dev`) |
+| D3 | `infra/terraform/` layout grows with D2 (`bootstrap/`, `account/`, `envs/dev/`; `modules/` when needed) | ★ | done with D2 |
 | D4 | ECR repository + GitHub Actions OIDC role; CI builds and pushes the image | ★★★ | |
 | D5 | EC2 test server (Free Plan type, SSM, no SSH), `compose.prod.yaml`, Parameter Store | ★★★ | |
 | D6 | Deploy from CI (SSM: pull + restart); `make` targets for apply / destroy | ★★ | |
