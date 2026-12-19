@@ -42,6 +42,18 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | 12 | Frontend login/register pages + protected route | ★★★ | |
 | 13 | [Production server mode](done/13-production-server.md): `uvicorn --workers` in the image, `--reload` only in `compose.override.yaml` | ★★ | done |
 
+
+## DevOps slice: AWS test server (Phase 7 pulled forward, decided 2026-12-18)
+| # | Task | ★ | Status |
+|---|---|---|---|
+| D1 | Budget alarm | ★ | done (existing console budget, checked 2026-12-19; brought under Terraform in D2) |
+| D2 | [Terraform remote state in S3 + budget under Terraform](in-progress/D2-terraform-state.md) | ★★★ | in progress |
+| D3 | `infra/terraform/` layout grows with D2 (`bootstrap/`, `envs/dev/`; `modules/` when needed) | ★ | with D2 |
+| D4 | ECR repository + GitHub Actions OIDC role; CI builds and pushes the image | ★★★ | |
+| D5 | EC2 test server (Free Plan type, SSM, no SSH), `compose.prod.yaml`, Parameter Store | ★★★ | |
+| D6 | Deploy from CI (SSM: pull + restart); `make` targets for apply / destroy | ★★ | |
+| D7 | Extras: Packer AMI with Docker baked in (start from your `devops/terraform/03-ami-bake/image.pkr.hcl`; Packer binary not installed on this Mac); CloudWatch logs + alarm | ★★ | |
+
 Already done: `git init` · backend scaffold (uv, settings) · Dockerfile · `/healthz`.
 Claude writes the next task file when you start the one before it, so each one can
 build on what you actually wrote.
