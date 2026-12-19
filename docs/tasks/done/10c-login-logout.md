@@ -129,7 +129,7 @@ routers/auth.py
 
 ```python
 async def login(
-    db: AsyncSession, redis: Redis, data: LoginRequest, old_session_id: str | None
+    db: AsyncSession, redis: Redis, body: LoginRequest, old_session_id: str | None
 ) -> tuple[User, str]:
     user = await get_by_email(db, data.email)
     hashed = user.password if user is not None else _DUMMY_HASH
@@ -150,5 +150,27 @@ async def login(
 
 ## Notes
 <!-- notes:start -->
-(Claude writes here in watch mode.)
+Updated 11:35 (watch mode) — **done**
+**Status:**
+- ✅ `schemas/auth.py`: `LoginRequest`; email lowercased; `max_length=128`, no minimum
+- ✅ `core/config.py`: `session_ttl_seconds = 86400` (24 h; `SESSION_TTL_SECONDS` overrides it)
+- ✅ `repositories/sessions.py`: `create` (with expiry), `get_user_id` (returns a `UUID`), `delete`
+- ✅ `core/security.py`: `DUMMY_HASH`, a real argon2 hash made once at startup
+- ✅ `services/auth.py`: `login`: one argon2 check on every request (unknown email uses
+  `DUMMY_HASH`; measured 23.1 ms vs 20.8 ms, was 20 ms vs 0.02 ms), same 401 for both
+  failures, old session deleted, new 256-bit ID stored; `logout` deletes the session if any
+- ✅ `routers/auth.py`: `POST /auth/login` → 200 + `Set-Cookie: session_id=…; HttpOnly;
+  Max-Age=86400; Path=/; SameSite=lax` (`Secure` in production); `POST /auth/logout` → 204,
+  cookie cleared; `get_session_id_from_cookie` dependency
+- ✅ Tests (Claude): real Redis container in `tests/conftest.py`; 6 new tests; each of 7
+  deliberate bugs makes exactly 1 test fail
+- ✅ `make lint` (ruff, format, mypy, import-linter) and `make test` (**37 passed**)
+- ✅ Check yourself against the running stack: register 201 → login 200 + cookie, Redis TTL
+  86400 → logout 204, key gone → wrong password and unknown email give the same 401 body
+
+**Your own choices:** `get_user_id` returns a `UUID` (matches `create`); a cookie dependency
+(`get_session_id_from_cookie`) that 10d's "who's logged in" check can reuse; the
+`login_user` / `delete_session` aliases.
+
+**Tests (Claude):** `tests/routers/test_auth.py`, `tests/services/test_auth.py`, `tests/conftest.py`.
 <!-- notes:end -->

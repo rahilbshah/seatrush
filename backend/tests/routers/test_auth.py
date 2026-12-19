@@ -4,11 +4,14 @@ from collections.abc import AsyncIterator, Iterator
 
 import httpx2
 import pytest
+from redis.asyncio import Redis
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
+from seatrush.core.config import get_settings
 from seatrush.core.database import get_db
+from seatrush.core.redis import get_redis
 from seatrush.main import app
 from seatrush.models.user import User
 
@@ -29,6 +32,13 @@ def client() -> httpx2.AsyncClient:
 def clear_overrides() -> Iterator[None]:
     yield
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def use_test_redis(redis_client: Redis) -> Redis:
+    """Requests use the test's Redis client; the conftest fixture empties Redis after."""
+    app.dependency_overrides[get_redis] = lambda: redis_client
+    return redis_client
 
 
 @pytest.fixture
@@ -133,3 +143,86 @@ async def test_two_signups_with_same_email_at_the_same_time_give_one_201_and_one
             await session.execute(delete(User).where(User.email == email))
             await session.commit()
         await engine.dispose()
+
+
+# --- login / logout (task 10c) ---
+
+LOGIN = {"email": "rahil@example.com", "password": PLAIN_TEXT}
+
+
+def error_without_request_id(response: httpx2.Response) -> dict[str, str]:
+    error = dict(response.json()["error"])
+    error.pop("request_id")  # random per request
+    return error
+
+
+async def test_login_sets_an_httponly_cookie_and_stores_the_session_in_redis(
+    use_test_session: AsyncSession, use_test_redis: Redis
+) -> None:
+    async with client() as c:
+        registered = await c.post("/auth/register", json=signup())
+        response = await c.post("/auth/login", json=LOGIN)
+
+    assert response.status_code == 200
+    assert response.json() == registered.json()  # the same UserResponse, no password
+
+    cookie = response.headers["set-cookie"]
+    assert "HttpOnly" in cookie
+    assert "SameSite=lax" in cookie
+    assert f"Max-Age={get_settings().session_ttl_seconds}" in cookie
+    assert "Secure" not in cookie  # only in production
+
+    session_id = response.cookies["session_id"]
+    assert len(session_id) >= 43  # token_urlsafe(32): 256 random bits (ADR-0003: at least 64)
+    assert await use_test_redis.get(f"session:{session_id}") == registered.json()["id"]
+    ttl = await use_test_redis.ttl(f"session:{session_id}")
+    assert 0 < ttl <= get_settings().session_ttl_seconds
+
+
+async def test_wrong_password_and_unknown_email_get_the_same_401(
+    use_test_session: AsyncSession, use_test_redis: Redis
+) -> None:
+    async with client() as c:
+        await c.post("/auth/register", json=signup())
+        wrong_password = await c.post("/auth/login", json=LOGIN | {"password": "not-it"})
+        unknown_email = await c.post("/auth/login", json=LOGIN | {"email": "who@example.com"})
+
+    assert wrong_password.status_code == unknown_email.status_code == 401
+    assert error_without_request_id(wrong_password) == error_without_request_id(unknown_email)
+    assert error_without_request_id(wrong_password)["code"] == "INVALID_CREDENTIALS"
+    assert "set-cookie" not in wrong_password.headers
+    assert await use_test_redis.keys("session:*") == []
+
+
+async def test_logging_in_again_replaces_the_old_session(
+    use_test_session: AsyncSession, use_test_redis: Redis
+) -> None:
+    """Session fixation: an ID that existed before login must not survive it (ADR-0003)."""
+    async with client() as c:
+        await c.post("/auth/register", json=signup())
+        first = (await c.post("/auth/login", json=LOGIN)).cookies["session_id"]
+        second = (await c.post("/auth/login", json=LOGIN)).cookies["session_id"]
+
+    assert first != second
+    assert await use_test_redis.exists(f"session:{first}") == 0
+    assert await use_test_redis.exists(f"session:{second}") == 1
+
+
+async def test_logout_deletes_the_session_and_clears_the_cookie(
+    use_test_session: AsyncSession, use_test_redis: Redis
+) -> None:
+    async with client() as c:
+        await c.post("/auth/register", json=signup())
+        session_id = (await c.post("/auth/login", json=LOGIN)).cookies["session_id"]
+        response = await c.post("/auth/logout")
+
+    assert response.status_code == 204
+    assert await use_test_redis.exists(f"session:{session_id}") == 0  # a copied cookie is dead
+    assert "Max-Age=0" in response.headers["set-cookie"]
+
+
+async def test_logout_without_a_session_is_not_an_error(use_test_redis: Redis) -> None:
+    async with client() as c:
+        response = await c.post("/auth/logout")
+
+    assert response.status_code == 204

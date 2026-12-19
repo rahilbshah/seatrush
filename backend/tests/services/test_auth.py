@@ -1,14 +1,16 @@
 import pytest
+from redis.asyncio import Redis
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from seatrush.core.errors import AppError
+from seatrush.core.security import DUMMY_HASH
 from seatrush.models.user import User
 from seatrush.repositories import users
-from seatrush.schemas.auth import RegisterRequest
+from seatrush.schemas.auth import LoginRequest, RegisterRequest
 from seatrush.services import auth
-from seatrush.services.auth import EmailTaken, register_user
+from seatrush.services.auth import EmailTaken, InvalidCredentials, login, register_user
 
 pytestmark = pytest.mark.anyio
 
@@ -63,3 +65,25 @@ async def test_unexplained_duplicate_error_is_never_reported_as_success(
 
     with pytest.raises((AppError, IntegrityError)):
         await register_user(db_session, request("second"))
+
+
+async def test_unknown_email_still_runs_one_password_check_against_the_dummy_hash(
+    db_session: AsyncSession, redis_client: Redis, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Login must cost the same whether the email exists or not, or response times reveal
+    which emails have accounts (OWASP Authentication Cheat Sheet). Timing is too noisy to
+    assert in CI, so this checks the cause: argon2 runs exactly once, on DUMMY_HASH.
+    """
+    checked: list[str] = []
+
+    async def record(plain: str, hashed: str) -> bool:
+        checked.append(hashed)
+        return False
+
+    monkeypatch.setattr(auth, "verify_password", record)
+    unknown_email = LoginRequest(email="nobody@example.com", password=PLAIN_TEXT)
+
+    with pytest.raises(InvalidCredentials):
+        await login(db_session, redis_client, unknown_email, None)
+
+    assert checked == [DUMMY_HASH]

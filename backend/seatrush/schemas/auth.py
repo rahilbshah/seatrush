@@ -22,3 +22,13 @@ class RegisterRequest(BaseModel):
     @classmethod
     def lowercase_email(cls, v: str) -> str:
         return v.lower()
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(..., max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def lowercase_email(cls, v: str) -> str:
+        return v.lower()

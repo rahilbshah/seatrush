@@ -3,30 +3,39 @@ from collections.abc import AsyncIterator
 
 import pytest
 from alembic.config import Config
+from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 from testcontainers.community.postgres import PostgresContainer
+from testcontainers.community.redis import RedisContainer
 
 from alembic import command
 
 # Same image as compose.yaml, so tests run against the Postgres we deploy.
 POSTGRES_IMAGE = "postgres:16.11"
+REDIS_IMAGE = "redis:7.4.11"
 
 _postgres: PostgresContainer | None = None
+_redis: RedisContainer | None = None
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    """Start a throwaway Postgres and migrate it, before any test module imports the app.
+    """Start a throwaway Postgres (migrated) and Redis, before any test module imports the app.
 
     The app reads DATABASE_URL once, at import time (core/database.py), so it must point at
     the test container before collection. Assigned, not setdefault: a DATABASE_URL left in
     your shell must never send tests to a real database.
     """
-    global _postgres
+    global _postgres, _redis
     _postgres = PostgresContainer(POSTGRES_IMAGE, driver="asyncpg")
     _postgres.start()
     os.environ["DATABASE_URL"] = _postgres.get_connection_url()
-    os.environ["REDIS_URL"] = "redis://localhost:6379/0"  # tests fake Redis; never connected
+
+    # Sessions live in Redis (ADR-0003), so auth tests need a real one, like Postgres.
+    _redis = RedisContainer(REDIS_IMAGE)
+    _redis.start()
+    host, port = _redis.get_container_host_ip(), _redis.get_exposed_port(6379)
+    os.environ["REDIS_URL"] = f"redis://{host}:{port}/0"
 
     command.upgrade(Config("alembic.ini"), "head")
 
@@ -34,6 +43,8 @@ def pytest_configure(config: pytest.Config) -> None:
 def pytest_unconfigure(config: pytest.Config) -> None:
     if _postgres is not None:
         _postgres.stop()
+    if _redis is not None:
+        _redis.stop()
 
 
 @pytest.fixture
@@ -70,3 +81,18 @@ async def db_session(db_connection: AsyncConnection) -> AsyncIterator[AsyncSessi
     )
     yield session
     await session.close()
+
+
+@pytest.fixture
+async def redis_client() -> AsyncIterator[Redis]:
+    """A Redis client for this test's event loop; the database is emptied afterwards.
+
+    A new client per test, not the app's cached one: an asyncio connection can't move between
+    event loops, and every test gets its own loop.
+    """
+    client = Redis.from_url(
+        os.environ["REDIS_URL"], decode_responses=True, socket_timeout=5, socket_connect_timeout=2
+    )
+    yield client
+    await client.flushdb()
+    await client.aclose()
