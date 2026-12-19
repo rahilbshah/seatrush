@@ -58,6 +58,7 @@ verifies the two match.
 | Redis connect timeout | 2 s | A dead Redis must fail fast, same reason as the DB (task 04) |
 | Redis socket (command) timeout | 5 s | No Redis command may hang a request forever (task 04) |
 | `/readyz` DB check timeout | 2 s | The load balancer polls every few seconds; a slow DB must answer 503 quickly (task 03) |
+| Session lifetime | 24 h (`session_ttl_seconds`) | Fixed, no idle timeout yet; NIST AAL2's 24 h overall limit, quoted in the OWASP Session Management Cheat Sheet (task 10c) |
 | Seat hold duration | 10 min | Product rule (`docs/PRODUCT.md`) |
 | Max tickets per user per event | 4 | Product rule |
 
