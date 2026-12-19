@@ -118,14 +118,13 @@ Updated 12:31 (watch mode) — **done**
 - ✅ `compose.yaml` (shared base): services, env, health checks, `depends_on`. `docker compose -f
   compose.yaml config --no-interpolate` shows no `--reload`, no code mounts, no published ports.
 - ✅ `compose.override.yaml` (laptop): `--reload`, `WEB_CONCURRENCY=1`, the three code mounts,
-  ports 8000 / 5432 / 6379, and the `postgres_data` volume.
+  ports 8000 / 5432 / 6379.
+- ✅ `postgres_data` named volume in the base `compose.yaml`, so every environment keeps its data.
 - ✅ `make up`: backend healthy; touching `seatrush/main.py` → `StatReload detected changes …
   Reloading...`; `/healthz` 200; same `seatrush_postgres_data` volume, so local data kept
   (`alembic current` → `1d81dc403193 (head)`).
 - ✅ `make lint`, `make test` (43 passed)
 
-**Decision (Rahil):** `postgres_data` lives in the override, not the base. ⚠️ Carry to task D5:
-`compose.prod.yaml` **must** mount a named volume for Postgres, or every `down` + `up` on the
-server starts with an empty database (Docker `compose down` docs: anonymous volumes "are not
-automatically mounted by a subsequent `up`").
+**Decision (Rahil, after discussion):** `postgres_data` stays in the base: it's data every
+environment needs, and the server never loads the override.
 <!-- notes:end -->
