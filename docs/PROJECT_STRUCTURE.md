@@ -38,6 +38,8 @@ seatrush/
 ├── infra/
 │   ├── observability/        Prometheus/Grafana config + dashboards ..... Phase 2
 │   └── terraform/
+│       ├── bootstrap/        state bucket, local state .................. D2
+│       ├── account/          account-wide resources (budget) ............ D2
 │       ├── modules/          reusable modules (network, ecs-service, rds) Phase 7
 │       └── envs/
 │           └── dev/          one root module + one state per environment  Phase 7
@@ -104,6 +106,10 @@ frontend/src/
   environment, each with **its own state**. This follows HashiCorp's own guidance:
   shared modules, plus a separate folder (and separate state) per environment.
 - Start with `envs/dev` only. Add `prod` when there's a reason to run two.
+- `bootstrap/` creates the S3 state bucket and keeps its own state locally (the bucket
+  can't store the state of the config that creates it). `account/` holds account-wide
+  resources that must outlive every environment, like the budget: an `envs/dev`
+  `terraform destroy` must never delete them. (task D2, 2026-12-19)
 - **Later, by ADR:** if one environment's plan gets slow or its blast radius too large,
   split it into stacks by lifecycle (network → data → apps), linked through remote state.
   You did this at F(x) with `terraform_remote_state`.
