@@ -40,7 +40,7 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | 10 | Register / login / logout / me, argon2 hashing: [10a hashing](done/10a-password-hashing.md) ✅ → [10b register](done/10b-register.md) ✅ → [10c login/logout](done/10c-login-logout.md) ✅ → [10d me](done/10d-me.md) ✅ | ★★★ | done |
 | 11 | Frontend scaffold; calls `/healthz` with TanStack Query | ★★ | |
 | 12 | Frontend login/register pages + protected route | ★★★ | |
-| 13 | [Production server mode](in-progress/13-production-server.md): `uvicorn --workers` in the image, `--reload` only in `compose.override.yaml` | ★★ | in progress |
+| 13 | [Production server mode](done/13-production-server.md): `uvicorn --workers` in the image, `--reload` only in `compose.override.yaml` | ★★ | done |
 
 Already done: `git init` · backend scaffold (uv, settings) · Dockerfile · `/healthz`.
 Claude writes the next task file when you start the one before it, so each one can

@@ -24,7 +24,7 @@ deprecated". Uvicorn 0.54 (installed) restarts workers that die (checked:
       `command:` with `--reload`, and the published ports (8000, 5432, 6379). Compose loads it
       automatically, so `make up`, `make logs`, `make migrate` work exactly as before.
 - [ ] Checked by hand: the plain image (`docker run`, no Compose) shows **several** worker
-      processes; `make up` still reloads on save; `docker compose -f compose.yaml config` (base
+      processes; `make up` still reloads on save; `docker compose -f compose.yaml config --no-interpolate` (base
       only, what the server will start from) shows no `--reload`, no code mounts, no 5432/6379.
 - [ ] `make lint` and `make test` pass; CI green.
 
@@ -62,7 +62,7 @@ docker top sr-prod          # one parent + N worker processes, no "reload"
 docker logs sr-prod         # "Started parent process" ... "Started server process" xN
 docker stop sr-prod
 make up && make logs        # save a .py file → "Reloading..." still appears
-docker compose -f compose.yaml config   # base only: no --reload, no code mounts, no 5432/6379
+docker compose -f compose.yaml config --no-interpolate   # base only: no --reload, no code mounts, no 5432/6379
 ```
 
 ## Hints (open one at a time)
@@ -110,5 +110,22 @@ compose.override.yaml (new, laptop only)
 
 ## Notes
 <!-- notes:start -->
-(Claude writes here in watch mode.)
+Updated 12:31 (watch mode) — **done**
+**Status:**
+- ✅ `backend/Dockerfile`: exec-form `CMD` without `--reload`; `ENV WEB_CONCURRENCY=2` in the
+  runtime stage. Plain image (`docker run`): `Started parent process [1]` + 2× `Started server
+  process` = 2 workers.
+- ✅ `compose.yaml` (shared base): services, env, health checks, `depends_on`. `docker compose -f
+  compose.yaml config --no-interpolate` shows no `--reload`, no code mounts, no published ports.
+- ✅ `compose.override.yaml` (laptop): `--reload`, `WEB_CONCURRENCY=1`, the three code mounts,
+  ports 8000 / 5432 / 6379, and the `postgres_data` volume.
+- ✅ `make up`: backend healthy; touching `seatrush/main.py` → `StatReload detected changes …
+  Reloading...`; `/healthz` 200; same `seatrush_postgres_data` volume, so local data kept
+  (`alembic current` → `1d81dc403193 (head)`).
+- ✅ `make lint`, `make test` (43 passed)
+
+**Decision (Rahil):** `postgres_data` lives in the override, not the base. ⚠️ Carry to task D5:
+`compose.prod.yaml` **must** mount a named volume for Postgres, or every `down` + `up` on the
+server starts with an empty database (Docker `compose down` docs: anonymous volumes "are not
+automatically mounted by a subsequent `up`").
 <!-- notes:end -->
