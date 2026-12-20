@@ -148,8 +148,8 @@ ci.yml  job "push-image":
 
 ## Notes
 <!-- notes:start -->
-Updated 23:35 (watch mode)
-**Status: all code written → variables, push, proof**
+Updated 2026-12-20 23:40 (watch mode)
+**Status: image pushed by CI ✅. 2 open items (below)**
 - ✅ Step 1 applied by you. State has `aws_iam_openid_connect_provider.github`; `plan` →
   **No changes**. Checked in IAM (read-only): URL `token.actions.githubusercontent.com`,
   client `sts.amazonaws.com`, thumbprint filled in by AWS, no tags.
@@ -173,8 +173,29 @@ Updated 23:35 (watch mode)
   `setup-buildx-action@v4.4.1` → `build-push-action@v7.4.0` (`context: backend`, `push: true`,
   tag `${{ vars.ECR_REPOSITORY_URL }}:${{ github.sha }}`).
   Checked: **actionlint 1.7.12 passes**; YAML parses; `backend/.dockerignore` exists.
-- ⬜ **Before pushing, create 2 repository variables** (GitHub → Settings → Secrets and variables →
-  Actions → Variables): `AWS_ROLE_ARN` = `role_arn` output, `ECR_REPOSITORY_URL` =
-  `repository_url` output. Missing either one → the job fails.
-- ⬜ Commit + push (your yes) → watch the run → `aws ecr describe-images` shows the SHA tag.
+- ✅ Repository variables `AWS_ROLE_ARN` and `ECR_REPOSITORY_URL` created by you.
+- ✅ **Proof: CI run 50661076085 on `4620bb4` → `build` success, `push-image` success.**
+  `aws ecr describe-images` (read-only) shows the image tagged
+  `4620bb40eba261901d9e938afe4e0eeb8a474e44`. **Compressed size 71.09 MB** (local was 326 MB
+  uncompressed), so 3 builds ≈ 213 MB, under the 500 MB free storage.
+
+**Open for tomorrow (2 items before D4 is done):**
+1. **One push creates 3 entries in ECR**, not 1 (checked with `describe-images`): an **image
+   index** (the tagged one, `application/vnd.oci.image.index.v1+json`), the real **image
+   manifest** (untagged, 71 MB), and a 25 KB **attestation** manifest
+   (`application/vnd.docker.attestation.manifest.v1+json`; buildx adds provenance by default
+   ⚠️ unverified, check the build-push-action docs).
+   - Your lifecycle rule counts `tagStatus = "any"` and keeps 3 → that may be **only ~1 build**.
+   - AWS: an image "referenced by a manifest list ... cannot be expired or archived without the
+     manifest list being deleted or archived first"
+     ([lifecycle policies](https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html)).
+     So the tagged image probably won't break, but how the untagged children are counted isn't
+     documented (⚠️ unverified).
+   - Options to decide: (a) run a **lifecycle policy preview** (read-only) after a 2nd push to
+     see exactly what would expire; (b) switch the rule to `tagStatus = "tagged"` +
+     `tagPatternList = ["*"]`, so only tagged builds are counted; (c) turn off provenance in
+     `build-push-action`, so each push is one plain image.
+2. **"A pull request run does not run the push job"**: not proven yet. Open a small PR and
+   check that `push-image` shows as skipped.
+Then: tick "Done when", move the task to done, commit.
 <!-- notes:end -->
