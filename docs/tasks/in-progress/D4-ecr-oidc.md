@@ -148,5 +148,33 @@ ci.yml  job "push-image":
 
 ## Notes
 <!-- notes:start -->
-(watch mode notes go here)
+Updated 23:35 (watch mode)
+**Status: all code written → variables, push, proof**
+- ✅ Step 1 applied by you. State has `aws_iam_openid_connect_provider.github`; `plan` →
+  **No changes**. Checked in IAM (read-only): URL `token.actions.githubusercontent.com`,
+  client `sts.amazonaws.com`, thumbprint filled in by AWS, no tags.
+- ✅ `ci/versions.tf`: pins, backend key `ci/terraform.tfstate`, `default_tags`
+  (`Project`, `Component = "ci"`, `ManagedBy`, `Owner`); `fmt` passes.
+- ✅ `terraform init` in `ci/`: backend key `ci/terraform.tfstate`, `use_lockfile` and `encrypt`
+  on; lock file pins aws 6.75.0.
+- ✅ **Step 2 applied by you.** `ci/` state: repo + lifecycle policy; `plan` → **No changes**;
+  `ci/terraform.tfstate` in the bucket. Checked in ECR (read-only): `seatrush/backend`,
+  `IMMUTABLE`, scan on push `true`, lifecycle rule keeps 3 (`imageCountMoreThan`, `expire`).
+  Repository policy removed (not needed in the same account, per
+  [ECR repository policies](https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html)).
+- ✅ **Step 3 applied by you** (23:25; the S3 lock blocked my parallel `plan` during your
+  apply, as designed). `plan` → **No changes**. Checked in IAM (read-only): role
+  `seatrush-ci-ecr-push` has one attached managed policy `seatrush-ci-ecr-push`, no inline
+  policies; stored trust conditions = `aud` `sts.amazonaws.com` + exact `main` `sub`.
+  Outputs: `role_arn`, `repository_url`.
+- ✅ **Step 4 written** (`push-image` job): `needs: build`; `if:` push to `main`;
+  `permissions: id-token: write, contents: read`; checkout → `configure-aws-credentials@v6.3.3`
+  (`vars.AWS_ROLE_ARN`, `ap-south-1`) → `amazon-ecr-login@v2.2.1` (private, the default) →
+  `setup-buildx-action@v4.4.1` → `build-push-action@v7.4.0` (`context: backend`, `push: true`,
+  tag `${{ vars.ECR_REPOSITORY_URL }}:${{ github.sha }}`).
+  Checked: **actionlint 1.7.12 passes**; YAML parses; `backend/.dockerignore` exists.
+- ⬜ **Before pushing, create 2 repository variables** (GitHub → Settings → Secrets and variables →
+  Actions → Variables): `AWS_ROLE_ARN` = `role_arn` output, `ECR_REPOSITORY_URL` =
+  `repository_url` output. Missing either one → the job fails.
+- ⬜ Commit + push (your yes) → watch the run → `aws ecr describe-images` shows the SHA tag.
 <!-- notes:end -->
