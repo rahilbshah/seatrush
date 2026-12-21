@@ -44,26 +44,26 @@ the role assumption fails with an access error.
 
 ## Done when
 **Terraform**
-- [ ] `account/`: `aws_iam_openid_connect_provider` for `https://token.actions.githubusercontent.com`,
+- [x] `account/`: `aws_iam_openid_connect_provider` for `https://token.actions.githubusercontent.com`,
       client ID (audience) `sts.amazonaws.com`. Plan shows only this one addition.
-- [ ] `ci/`: own `versions.tf` (backend key `ci/terraform.tfstate`).
-- [ ] `ci/`: `aws_ecr_repository` with immutable tags, plus `aws_ecr_lifecycle_policy` that
+- [x] `ci/`: own `versions.tf` (backend key `ci/terraform.tfstate`).
+- [x] `ci/`: `aws_ecr_repository` with immutable tags, plus `aws_ecr_lifecycle_policy` that
       keeps only the last few images, to stay under the free storage.
-- [ ] `ci/`: an IAM role whose **trust policy** allows `sts:AssumeRoleWithWebIdentity` from
+- [x] `ci/`: an IAM role whose **trust policy** allows `sts:AssumeRoleWithWebIdentity` from
       that provider, with `StringEquals` on **both** `...:aud = sts.amazonaws.com` and
       `...:sub =` the exact `main` subject above.
-- [ ] The role's **permissions** are only `ecr:GetAuthorizationToken` (on `*`) plus the
+- [x] The role's **permissions** are only `ecr:GetAuthorizationToken` (on `*`) plus the
       push actions on **this one repository's ARN**.
-- [ ] `ci/` outputs the role ARN and the repository URL.
-- [ ] `fmt -check -recursive` and `validate` pass. You confirm every `apply` in chat.
+- [x] `ci/` outputs the role ARN and the repository URL.
+- [x] `fmt -check -recursive` and `validate` pass. You confirm every `apply` in chat.
 
 **Workflow**
-- [ ] A second job in `.github/workflows/ci.yml`. It has `needs:` on the test job and only runs
+- [x] A second job in `.github/workflows/ci.yml`. It has `needs:` on the test job and only runs
       on pushes to `main`. It uses `permissions: id-token: write, contents: read`, assumes the
       role and pushes `<repo-url>:<sha>`.
-- [ ] Proof: a push to `main` gives a green run, and `aws ecr describe-images` lists the image
+- [x] Proof: a push to `main` gives a green run, and `aws ecr describe-images` lists the image
       tagged with that commit SHA.
-- [ ] A pull request run does **not** run the push job.
+- [x] A pull request run does **not** run the push job.
 
 ## Your steps
 1. `account/`: add the OIDC provider → `plan` (expect 1 to add) → (yes) `apply`.
@@ -149,7 +149,7 @@ ci.yml  job "push-image":
 ## Notes
 <!-- notes:start -->
 Updated 2026-12-21 (watch mode)
-**Status: image pushed by CI ✅. Next: add the untagged rule (step 5 below), then 2 checks**
+**Status: DONE ✅ (2026-12-21). All "Done when" items verified.**
 - ✅ Step 1 applied by you. State has `aws_iam_openid_connect_provider.github`; `plan` →
   **No changes**. Checked in IAM (read-only): URL `token.actions.githubusercontent.com`,
   client `sts.amazonaws.com`, thumbprint filled in by AWS, no tags.
@@ -240,8 +240,6 @@ expiring with 2 builds).
 - ✅ **Step 5 applied by you.** Live policy (`get-lifecycle-policy`) = both rules, exactly as in
   `ecr.tf`; `plan` → **No changes**; preview of the live policy with 2 builds → **0 expiring**.
 
-**Still open after step 5:**
-1. **"A pull request run does not run the push job"**: open a small PR and check that
-   `push-image` shows as skipped.
-Then: tick "Done when", move the task to done, commit.
+- ✅ **PR proof:** PR #2 (`ci-test`, `4786c00`) → run 50735662499 (`pull_request`): `build`
+  success, **`push-image` skipped** (0 steps). ECR still lists only the 2 SHA tags from `main`.
 <!-- notes:end -->
