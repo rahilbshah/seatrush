@@ -50,7 +50,7 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | D2 | [Terraform remote state in S3 + budget under Terraform](done/D2-terraform-state.md) | ★★★ | done (budget in `account/`, not `envs/dev`) |
 | D3 | `infra/terraform/` layout grows with D2 (`bootstrap/`, `account/`, `envs/dev/`; `modules/` when needed) | ★ | done with D2 |
 | D4 | [ECR repository + GitHub Actions OIDC role; CI builds and pushes the image](done/D4-ecr-oidc.md) | ★★★ | done |
-| D5 | EC2 test server (Free Plan type, SSM, no SSH), `compose.prod.yaml`, Parameter Store | ★★★ | |
+| D5 | [EC2 test server (t3.small, own VPC, SSM only), `compose.prod.yaml`, Parameter Store; first deploy by hand](in-progress/D5-ec2-test-server.md) | ★★★ | in progress |
 | D6 | Deploy from CI (SSM: pull + restart); `make` targets for apply / destroy | ★★ | |
 | D7 | Extras: Packer AMI with Docker baked in (start from your `devops/terraform/03-ami-bake/image.pkr.hcl`; Packer binary not installed on this Mac); CloudWatch logs + alarm | ★★ | |
 
