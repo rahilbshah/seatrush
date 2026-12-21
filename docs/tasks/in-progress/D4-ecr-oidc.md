@@ -148,8 +148,8 @@ ci.yml  job "push-image":
 
 ## Notes
 <!-- notes:start -->
-Updated 2026-12-20 23:40 (watch mode)
-**Status: image pushed by CI ✅. 2 open items (below)**
+Updated 2026-12-21 (watch mode)
+**Status: image pushed by CI ✅. Next: add the untagged rule (step 5 below), then 2 checks**
 - ✅ Step 1 applied by you. State has `aws_iam_openid_connect_provider.github`; `plan` →
   **No changes**. Checked in IAM (read-only): URL `token.actions.githubusercontent.com`,
   client `sts.amazonaws.com`, thumbprint filled in by AWS, no tags.
@@ -179,23 +179,69 @@ Updated 2026-12-20 23:40 (watch mode)
   `4620bb40eba261901d9e938afe4e0eeb8a474e44`. **Compressed size 71.09 MB** (local was 326 MB
   uncompressed), so 3 builds ≈ 213 MB, under the 500 MB free storage.
 
-**Open for tomorrow (2 items before D4 is done):**
-1. **One push creates 3 entries in ECR**, not 1 (checked with `describe-images`): an **image
-   index** (the tagged one, `application/vnd.oci.image.index.v1+json`), the real **image
-   manifest** (untagged, 71 MB), and a 25 KB **attestation** manifest
-   (`application/vnd.docker.attestation.manifest.v1+json`; buildx adds provenance by default
-   ⚠️ unverified, check the build-push-action docs).
-   - Your lifecycle rule counts `tagStatus = "any"` and keeps 3 → that may be **only ~1 build**.
-   - AWS: an image "referenced by a manifest list ... cannot be expired or archived without the
-     manifest list being deleted or archived first"
-     ([lifecycle policies](https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html)).
-     So the tagged image probably won't break, but how the untagged children are counted isn't
-     documented (⚠️ unverified).
-   - Options to decide: (a) run a **lifecycle policy preview** (read-only) after a 2nd push to
-     see exactly what would expire; (b) switch the rule to `tagStatus = "tagged"` +
-     `tagPatternList = ["*"]`, so only tagged builds are counted; (c) turn off provenance in
-     `build-push-action`, so each push is one plain image.
-2. **"A pull request run does not run the push job"**: not proven yet. Open a small PR and
-   check that `push-image` shows as skipped.
+**Why one push = 3 entries (verified 2026-12-21):** an **image index** (tagged), the **image
+manifest** (untagged, 71 MB) and a 25 KB **attestation** manifest. `build-push-action` adds
+provenance by default: `mode=max` in public repos, `mode=min` in private ones
+([Docker attestations in GitHub Actions](https://docs.docker.com/build/ci/github-actions/attestations/)),
+and "Attestations attach to images as a manifest in the image index"
+([attestations](https://docs.docker.com/build/metadata/attestations/)). We **keep provenance**
+(Docker recommends it). `mode=max` records build-arg values, and the Dockerfile has no `ARG`s
+(grepped).
+
+**Lifecycle previews (read-only, nothing applied):**
+- With 1 build: "untagged, keep 1" → 0 expire; "any, keep 1" → 0 expire. ECR won't expire the
+  children of a live index: "If an image is referenced by a manifest list, it cannot be expired
+  or archived without the manifest list being deleted or archived first"
+  ([lifecycle policies](https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html)).
+- **Build 2 exists** (CI run 50730910798, triggered by pushing the notes commit `37a5aea`;
+  every push to `main` builds an image, even docs-only ones).
+- With 2 builds: **"any, keep 2" marks build 1's index + image manifest for expiry** → the
+  untagged children **do use up slots**. My guess this morning that they don't was wrong.
+  Your current "any, keep 3" → 0 expiring today, but with 3 builds it would keep only ~2.
+  (Attestations didn't appear in the results; AWS expires reference artifacts "within 24 hours
+  of the deletion or archival of the subject image".)
+- **Proposed policy, previewed:** rule 1 `tagged` + `tagPatternList = ["*"]` keep N, rule 2
+  `untagged` older than 1 day. Keep 1 → only build 1's **tagged index** marked; keep 2 → 0
+  marked. So "tagged keep N" = N builds. ✅
+
+**Step 5 (yours): change the policy to 2 rules.**
+- Rule 1: change your rule to `tagStatus = "tagged"` + `tagPatternList = ["*"]`, keep 3.
+  (`tagged` needs `tagPrefixList` or `tagPatternList`; max 4 `*` per pattern.)
+- Rule 2: expire `untagged` after 1 day. Now it's **needed**, not just a safety net: when rule 1
+  expires an old index, its image manifest becomes an orphan untagged image (71 MB), and rule 2
+  cleans it up. Children of live indexes are protected (previews above).
+- Rules from AWS ([parameters](https://docs.aws.amazon.com/AmazonECR/latest/userguide/lifecycle_policy_parameters.html)):
+  unique `rulePriority` per rule (lower = first); `untagged` must not have
+  `tagPrefixList`/`tagPatternList`; `countNumber` positive (no `0`).
+
+Example rule 2 shape (from the AWS examples page):
+```hcl
+      {
+        rulePriority = 2
+        description  = "Expire untagged images after 1 day"
+        selection = {
+          tagStatus   = "untagged"
+          countType   = "sinceImagePushed"
+          countUnit   = "days"
+          countNumber = 1
+        }
+        action = {
+          type = "expire"
+        }
+      },
+```
+Then `terraform plan` in `ci/`, then apply. I'll preview the real policy afterwards (expect 0
+expiring with 2 builds).
+- ✅ Rules written by you (10:55); `fmt`, `validate` pass. My read-only plan (`-lock=false`):
+  **1 to add, 1 to destroy**: changing `policy` **forces replacement** of
+  `aws_ecr_lifecycle_policy.backend` (I wrote "1 to change, in place" before; wrong). Only the
+  policy is replaced: the repo and images aren't in the plan. For a few seconds there is no
+  policy, which only means nothing expires during that gap.
+- ✅ **Step 5 applied by you.** Live policy (`get-lifecycle-policy`) = both rules, exactly as in
+  `ecr.tf`; `plan` → **No changes**; preview of the live policy with 2 builds → **0 expiring**.
+
+**Still open after step 5:**
+1. **"A pull request run does not run the push job"**: open a small PR and check that
+   `push-image` shows as skipped.
 Then: tick "Done when", move the task to done, commit.
 <!-- notes:end -->
