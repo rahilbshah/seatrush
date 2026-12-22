@@ -44,7 +44,8 @@ one can be repeated, reviewed and rolled back, also on a server that was created
 - [ ] A small backend change pushed to `main` is live on the server without touching it.
 - [ ] A broken deploy turns the job red (try a SHA that has no image).
 - [ ] Rollback: deploying the previous SHA works.
-- [ ] `terraform destroy`: ECR images and the password parameter are still there.
+- [x] `terraform destroy`: ECR images and the password parameter are still there (2026-12-22: server,
+      VPC and disk gone; 3 images and the parameter kept).
 - [ ] `apply`, then a deploy to the empty server works with no manual step.
 
 ## Your steps
