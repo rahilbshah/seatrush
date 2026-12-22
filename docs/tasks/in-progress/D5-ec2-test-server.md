@@ -220,26 +220,33 @@ on the box (step 6)   fetch compose files at a commit SHA (public repo)
 ## Notes
 <!-- notes:start -->
 Updated 2026-12-22 (watch mode)
-**Status: step 3 (network) applied ✅. Next: the server's IAM role.**
-- ✅ **Step 3 applied by you.** `plan` → **No changes**. Checked in AWS (read-only): VPC
-  `10.0.0.0/16`; subnet `10.0.0.0/24` in `ap-south-1a`, public IP on launch; route
-  `0.0.0.0/0` → internet gateway, active and associated with the subnet; security group
-  `dev-sg` has **no inbound rules** and only TCP 443 outbound.
-- ⬜ **Now, step 4a:** `iam.tf`: role + instance profile + SSM policy + pull-only ECR policy.
-- ⬜ Step 4b: `server.tf`: AMI lookup, instance, `user_data`; then outputs.
-- ⬜ Step 0: `paths:` filter in `ci.yml`. Do it **before** pushing to `main`.
-- ⬜ Step 2: create `/seatrush/dev/postgres_password` with the CLI (needed by step 6).
+**Status: network ✅ and IAM ✅ applied. Next: the server itself (step 4b, `server.tf`).**
 
-**IAM for the server: what to know**
-- Same three pieces as D4 (trust policy, permissions, role), but the trusted party is the
-  **EC2 service** (`ec2.amazonaws.com`, a `Service` principal) and the action is
-  `sts:AssumeRole`. There's no GitHub token here.
-- EC2 can't use a role directly. It needs an **instance profile** that holds the role.
-- Two permission sets: AWS's `AmazonSSMManagedInstanceCore` (so SSM can manage the box), and
-  **your own** pull policy for `seatrush/backend` only. Compare it with the push policy in
-  `ci/iam.tf`: which of those 7 actions does a server that only *pulls* not need?
-- The ECR repo lives in `ci/`'s state. Look it up with a data source, like you did for the
-  OIDC provider.
-- Outbound is 443 only. ⚠️ unverified that this is enough for every package download; we
-  check on the box.
+**Done**
+- ✅ **Step 3, network:** applied by you, checked in AWS, committed (`309d338`).
+- ✅ **Step 4a, IAM:** applied by you; `plan` → **No changes**. Checked in AWS (read-only): role
+  `seatrush-ssm-ec2` trusts only the EC2 service; 2 policies attached (your pull policy and
+  `AmazonSSMManagedInstanceCore`), none inline; instance profile `seatrush-dev-ec2` holds the
+  role. Policy simulation on the repo: pull **allowed**, `ecr:PutImage` **denied**.
+
+**Do next, in this order (`server.tf`, a script file, `outputs.tf`)**
+1. ⬜ **Look up the AMI:** data source `aws_ssm_parameter`, label `al2023`, with the parameter
+   name from the Gotchas section. Its value is the AMI ID.
+2. ⬜ **Write the boot script** in its own file, `user_data.sh`: install Docker, start it and
+   enable it at boot, install the Compose plugin. It runs as root, once, at first boot, so no
+   `sudo`. Make it stop on the first error. The package names are ⚠️ unverified until we look
+   on the server.
+3. ⬜ **The instance:** `aws_instance`, label `server`, Name `seatrush-dev`. It needs: the AMI,
+   `t3.small`, your subnet, your security group, your instance profile (by **name**),
+   IMDSv2 required, an encrypted `gp3` root disk, and the script as `user_data`. Decide what
+   should happen when the script changes later (`user_data_replace_on_change`).
+4. ⬜ **Output** the instance ID in `outputs.tf`. Every SSM command needs it.
+5. ⬜ **`terraform plan` → expect 1 to add** → (yes) `apply`. **Costs start here:** about
+   $0.027/hour while it exists. Destroy it when you stop for the day.
+6. ⬜ Open a session with SSM and check Docker, Compose and the agent.
+
+**After that**
+- ⬜ Step 2: create `/seatrush/dev/postgres_password` with the CLI (needed for the deploy).
+- ⬜ Step 0: `paths:` filter in `ci.yml`. Do it **before** pushing to `main`.
+- ⬜ Step 5: `compose.prod.yaml` → step 6: first deploy by hand → step 7: destroy.
 <!-- notes:end -->
