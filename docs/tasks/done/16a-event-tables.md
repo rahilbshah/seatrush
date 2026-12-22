@@ -15,19 +15,19 @@ rule is the last protection against listing a seat twice.
 - **Prices in paise**, as integers (`global.md`).
 
 ## Done when
-- [ ] `Event`, `EventSection` and `EventSeat` models, one file each. UUID and timestamps as usual.
-- [ ] `events`: title, its venue, `starts_at`, `sales_open_at` (both with time zone).
-- [ ] `event_sections`: its event, its section, `price_paise`.
-- [ ] `event_seats`: its event, its seat, `status`, which starts as `available`.
-- [ ] The **database** refuses:
+- [x] `Event`, `EventSection` and `EventSeat` models, one file each. UUID and timestamps as usual.
+- [x] `events`: title, its venue, `starts_at`, `sales_open_at` (both with time zone).
+- [x] `event_sections`: its event, its section, `price_paise`.
+- [x] `event_seats`: its event, its seat, `status`, which starts as `available`.
+- [x] The **database** refuses:
       - deleting a venue that has events
       - the same section twice in one event, or the same seat twice in one event
       - a negative price
       - a status other than `available`, `held` or `sold`
       - sales that open after the show starts
-- [ ] Deleting an event deletes its `event_sections` and `event_seats`.
-- [ ] One migration; `upgrade` → `downgrade` → `upgrade` works.
-- [ ] `make lint` and `make test` pass. (Claude writes the tests.)
+- [x] Deleting an event deletes its `event_sections` and `event_seats`.
+- [x] One migration; `upgrade` → `downgrade` → `upgrade` works.
+- [x] `make lint` and `make test` pass. (Claude writes the tests.)
 
 ## Your steps
 1. `models/event.py`, then `models/event_section.py`, then `models/event_seat.py`.
@@ -84,7 +84,17 @@ EventSeat     event_id → events (cascade)     seat_id → seats (?)         st
 
 ## Notes
 <!-- notes:start -->
-**Next step:** the `Event` model.
-
-**Nudge:** which column of `Section` is closest to `venue_id` here, and what must be different?
+Closed 2026-12-22 15:11
+- ✅ `Event` is done: right columns, a venue with events can't be deleted, and sales must
+  open before the show starts (`<`, so not at the same moment either). ruff and mypy pass
+- ✅ `EventSection` is done: one price per section per event, never negative (free is allowed).
+  Deleting an event deletes its prices; deleting a section that has a price is refused
+- ✅ `EventSeat` is done: a seat is listed once per event, starts as `available`, and can only be
+  `available`, `held` or `sold`. Deleting the event removes it; deleting its seat is refused
+- ✅ Every foreign key has an index, or comes first in a unique rule
+- ✅ `env.py` and migration `0cb97a1a75ba`: tables, rules, indexes and default are all there. up →
+  down → up works on a throwaway database, and it matches your models
+- ✅ Tests by Claude, for you to review: `backend/tests/models/test_event.py` (8 tests)
+- ✅ `make lint` passes, `make test` 68 passed
+- ✅ Local database is on `0cb97a1a75ba`
 <!-- notes:end -->
