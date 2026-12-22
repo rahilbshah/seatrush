@@ -31,9 +31,9 @@ Answer, `201`: `id`, `event_id`, `created_at`, `total_paise`, and `tickets` (eac
 - **No payment yet.** Seats go straight to `sold` (roadmap).
 
 ## Done when
-- [ ] `book_seats()` sells the seats and saves the order with one ticket per seat.
+- [x] `book_seats()` sells the seats and saves the order with one ticket per seat.
 - [x] The errors above, in our error shape, and one transaction for everything.
-- [ ] `make lint` and `make test` pass. (Claude writes the tests.)
+- [x] `make lint` and `make test` pass. (Claude writes the tests.)
 
 ## Your step
 Write the body of `book_seats()` in `backend/seatrush/services/orders.py`, at the `TODO(human)`:
@@ -76,12 +76,10 @@ children, and leave the commit to one place.
 
 ## Notes
 <!-- notes:start -->
-Updated 15:59 (watch mode)
-- ✅ Written by Claude, for you to review: schemas, router, `create_order()`, all queries,
-  `SeatStatus` and 10 tests in `tests/routers/test_orders.py`
-- ⏳ `book_seats()` is yours. Until then `make test` shows **6 failed, 98 passed**, and all six
-  failures come from this function
-- With a temporary version, since removed, all 104 passed
-
-**Next step:** the `TODO(human)` in `backend/seatrush/services/orders.py`.
+Closed 2026-12-22 20:48
+- ✅ `book_seats()` written by Rahil, with example code from Claude for parts of it. Schemas, router,
+  `create_order()`, queries, `SeatStatus` and 10 tests written by Claude
+- ✅ `make lint` passes, `make test` 104 passed
+- ⚠️ Overselling confirmed with a small script: 10 buyers at the same moment, 1 seat → 10 orders and
+  10 tickets. On purpose: task 19 shows it under load, Phase 3 fixes it
 <!-- notes:end -->

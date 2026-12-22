@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from enum import StrEnum
 
 from sqlalchemy import (
     CheckConstraint,
@@ -13,6 +14,14 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from seatrush.core.database import Base
+
+
+class SeatStatus(StrEnum):
+    """The values ck_event_seats_status_valid allows. Use these instead of typing the text."""
+
+    AVAILABLE = "available"
+    HELD = "held"
+    SOLD = "sold"
 
 
 class EventSeat(Base):

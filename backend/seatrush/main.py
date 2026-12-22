@@ -8,7 +8,7 @@ from seatrush.core.config import get_settings
 from seatrush.core.database import engine
 from seatrush.core.errors import register_error_handlers
 from seatrush.core.redis import get_redis_client
-from seatrush.routers import auth, events, health, venues
+from seatrush.routers import auth, events, health, orders, venues
 
 settings = get_settings()
 
@@ -30,6 +30,7 @@ app.include_router(health.router)
 app.include_router(auth.router, prefix="/auth")
 app.include_router(venues.router, prefix="/venues")
 app.include_router(events.router, prefix="/events")
+app.include_router(orders.router, prefix="/orders")
 if __name__ == "__main__":
     uvicorn.run(
         "seatrush.main:app",
