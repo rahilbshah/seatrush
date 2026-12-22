@@ -53,7 +53,7 @@ Small tasks, about one sitting each. Later ones get their file when you reach th
 | # | Task | ★ | Status |
 |---|---|---|---|
 | 14 | [Tables: `venues`, `sections`, `seats`](done/14-venue-tables.md) | ★★ | done |
-| 15 | API: create a venue with its seats | ★★ | |
+| 15 | [API: create a venue with its seats](in-progress/15-create-venue.md) | ★★ | in progress |
 | 16 | Events: tables, create an event, prices | ★★ | |
 | 17 | Public API: list events, event page, seat map | ★★ | |
 | 18 | Booking v0: `POST /orders`, naive on purpose | ★★★ | |
