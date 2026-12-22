@@ -145,8 +145,8 @@ deploy job (needs push-image, main only, one at a time)
 
 ## Notes
 <!-- notes:start -->
-**Parked 2026-12-22 (Rahil): features first.** Nothing built yet. To resume: `terraform apply` a
-new server, then start at step 1. The manual deploy steps are in D5.
+**Dropped 2026-12-22 (Rahil).** Replaced by D8 (ECS Fargate) once booking works. Kept for its
+notes on SSM and GitHub OIDC.
 
 **Next step:** step 1, the deploy script.
 

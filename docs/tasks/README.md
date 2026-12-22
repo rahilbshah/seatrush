@@ -43,6 +43,17 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | 13 | [Production server mode](done/13-production-server.md): `uvicorn --workers` in the image, `--reload` only in `compose.override.yaml` | ★★ | done |
 
 
+## Phase 1 board: booking (started 2026-12-22, before tasks 11 and 12)
+Small tasks, about one sitting each. Later ones get their file when you reach them.
+| # | Task | ★ | Status |
+|---|---|---|---|
+| 14 | [Tables: `venues`, `sections`, `seats`](in-progress/14-venue-tables.md) | ★★ | in progress |
+| 15 | API: create a venue with its seats | ★★ | |
+| 16 | Events: tables, create an event, prices | ★★ | |
+| 17 | Public API: list events, event page, seat map | ★★ | |
+| 18 | Booking v0: `POST /orders`, naive on purpose | ★★★ | |
+| 19 | Load test it and watch it oversell | ★★★ | |
+
 ## DevOps slice: AWS test server (Phase 7 pulled forward, decided 2026-12-18)
 | # | Task | ★ | Status |
 |---|---|---|---|
@@ -51,8 +62,9 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | D3 | `infra/terraform/` layout grows with D2 (`bootstrap/`, `account/`, `envs/dev/`; `modules/` when needed) | ★ | done with D2 |
 | D4 | [ECR repository + GitHub Actions OIDC role; CI builds and pushes the image](done/D4-ecr-oidc.md) | ★★★ | done |
 | D5 | [EC2 test server (t3.small, own VPC, SSM only), `compose.prod.yaml`, Parameter Store; first deploy by hand](done/D5-ec2-test-server.md) | ★★★ | done |
-| D6 | [Deploy from CI over SSM; `make` targets; deploy to a brand-new server](todo/D6-deploy-from-ci.md) | ★★★ | parked 2026-12-22, features first |
+| D6 | [Deploy from CI over SSM; `make` targets; deploy to a brand-new server](todo/D6-deploy-from-ci.md) | ★★★ | dropped 2026-12-22, replaced by D8 |
 | D7 | Extras: Packer AMI with Docker baked in (start from your `devops/terraform/03-ami-bake/image.pkr.hcl`; Packer binary not installed on this Mac); CloudWatch logs + alarm | ★★ | |
+| D8 | AWS on ECS Fargate: ALB, RDS, ElastiCache, deploy from CI, all in Terraform; created for a session and destroyed after. Needs an ADR first (AWS compute) | ★★★ | after booking works (decided 2026-12-22) |
 
 Already done: `git init` · backend scaffold (uv, settings) · Dockerfile · `/healthz`.
 Claude writes the next task file when you start the one before it, so each one can
