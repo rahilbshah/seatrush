@@ -57,7 +57,8 @@ Small tasks, about one sitting each. Later ones get their file when you reach th
 | 16a | [Event tables: `events`, `event_sections`, `event_seats`](done/16a-event-tables.md) | ★★ | done |
 | 16b | [API: create an event with its prices and seats](done/16b-create-event.md) | ★★ | done |
 | 17 | [Public API: list events, event page, seat map](done/17-public-events.md) | ★★ | done |
-| 18 | Booking v0: `POST /orders`, naive on purpose | ★★★ | |
+| 18a | [Order tables: `orders`, `tickets`](in-progress/18a-order-tables.md) | ★★ | in progress |
+| 18b | Booking v0: `POST /orders`, naive on purpose | ★★★ | |
 | 19 | Load test it and watch it oversell | ★★★ | |
 
 ## DevOps slice: AWS test server (Phase 7 pulled forward, decided 2026-12-18)
