@@ -54,7 +54,8 @@ Small tasks, about one sitting each. Later ones get their file when you reach th
 |---|---|---|---|
 | 14 | [Tables: `venues`, `sections`, `seats`](done/14-venue-tables.md) | ★★ | done |
 | 15 | [API: create a venue with its seats](done/15-create-venue.md) | ★★ | done |
-| 16 | Events: tables, create an event, prices | ★★ | |
+| 16a | [Event tables: `events`, `event_sections`, `event_seats`](in-progress/16a-event-tables.md) | ★★ | in progress |
+| 16b | API: create an event with its prices and seats | ★★ | |
 | 17 | Public API: list events, event page, seat map | ★★ | |
 | 18 | Booking v0: `POST /orders`, naive on purpose | ★★★ | |
 | 19 | Load test it and watch it oversell | ★★★ | |
