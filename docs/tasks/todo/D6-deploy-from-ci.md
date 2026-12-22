@@ -144,7 +144,8 @@ deploy job (needs push-image, main only, one at a time)
 
 ## Notes
 <!-- notes:start -->
-Created 2026-12-22. D5's server is running with image `342f702` in `/home/ubuntu`.
+**Parked 2026-12-22 (Rahil): features first.** Nothing built yet. To resume: `terraform apply` a
+new server, then start at step 1. The manual deploy steps are in D5.
 
 **Next step:** step 1, the deploy script.
 

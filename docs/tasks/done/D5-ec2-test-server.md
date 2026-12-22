@@ -254,7 +254,7 @@ AMI would still replace the server on `apply`, so read the plan first.
   `http://localhost` (browsers not tested)
 - Download compose files with the **full** commit SHA; the short one gives a 404
 
-**Done.** Continue with [D6](../in-progress/D6-deploy-from-ci.md).
+**Done.** Continue with [D6](../todo/D6-deploy-from-ci.md).
 
 **Good to know:** the server is **replaced** (Postgres data lost) when you change the script,
 or when Canonical publishes a new AMI and you apply. Read the plan first.

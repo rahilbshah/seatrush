@@ -51,7 +51,7 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | D3 | `infra/terraform/` layout grows with D2 (`bootstrap/`, `account/`, `envs/dev/`; `modules/` when needed) | ★ | done with D2 |
 | D4 | [ECR repository + GitHub Actions OIDC role; CI builds and pushes the image](done/D4-ecr-oidc.md) | ★★★ | done |
 | D5 | [EC2 test server (t3.small, own VPC, SSM only), `compose.prod.yaml`, Parameter Store; first deploy by hand](done/D5-ec2-test-server.md) | ★★★ | done |
-| D6 | [Deploy from CI over SSM; `make` targets; deploy to a brand-new server](in-progress/D6-deploy-from-ci.md) | ★★★ | in progress |
+| D6 | [Deploy from CI over SSM; `make` targets; deploy to a brand-new server](todo/D6-deploy-from-ci.md) | ★★★ | parked 2026-12-22, features first |
 | D7 | Extras: Packer AMI with Docker baked in (start from your `devops/terraform/03-ami-bake/image.pkr.hcl`; Packer binary not installed on this Mac); CloudWatch logs + alarm | ★★ | |
 
 Already done: `git init` · backend scaffold (uv, settings) · Dockerfile · `/healthz`.
