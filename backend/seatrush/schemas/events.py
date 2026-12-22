@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, Field, model_validator
@@ -43,3 +43,47 @@ class EventResponse(BaseModel):
     created_at: datetime
     prices: list[SectionPrice]
     seat_count: int
+
+
+class VenueSummary(BaseModel):
+    id: UUID
+    name: str
+    city: str
+
+
+class EventSummary(BaseModel):
+    id: UUID
+    title: str
+    starts_at: datetime
+    sales_open_at: datetime
+    venue: VenueSummary
+
+
+class EventList(BaseModel):
+    items: list[EventSummary]
+    page: int
+    page_size: int
+    total: int
+
+
+class PricedSection(BaseModel):
+    section_id: UUID
+    name: str
+    price_paise: int
+
+
+class EventDetail(EventSummary):
+    sections: list[PricedSection]
+
+
+class SeatOnMap(BaseModel):
+    seat_id: UUID
+    row: str
+    number: int
+    status: Literal["available", "held", "sold"]
+
+
+class SeatMap(BaseModel):
+    event_id: UUID
+    section_id: UUID
+    seats: list[SeatOnMap]

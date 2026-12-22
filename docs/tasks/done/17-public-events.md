@@ -26,9 +26,9 @@ seat map reads per second at peak, `docs/PRODUCT.md`).
 - **Events that have started leave the list**, but their page still opens.
 
 ## Done when
-- [ ] `get_seat_map()` returns the seats of one section for one event, in order.
+- [x] `get_seat_map()` returns the seats of one section for one event, in order.
 - [x] The three endpoints work as above. Unknown event or section → `404` in our error shape.
-- [ ] `make lint` and `make test` pass. (Claude writes the tests.)
+- [x] `make lint` and `make test` pass. (Claude writes the tests.)
 
 ## Your step
 Write the body of `get_seat_map()` at the end of `backend/seatrush/repositories/events.py`, at the
@@ -62,12 +62,9 @@ two filters and an order, and you return the rows.
 
 ## Notes
 <!-- notes:start -->
-Updated 15:31 (watch mode)
-- ✅ Written by Claude, for you to review: `core/pagination.py`, schemas, router, service, the other
-  queries and 8 new tests in `tests/routers/test_events.py`
-- ⏳ `get_seat_map()` is yours. Until then `make test` shows **2 failed, 86 passed**, and both
-  failures come from this function
-- With a temporary version, since removed, all 88 passed
-
-**Next step:** the `TODO(human)` at the end of `backend/seatrush/repositories/events.py`.
+Closed 2026-12-22 15:34
+- ✅ `get_seat_map()` written by Rahil
+- ✅ Pagination, schemas, router, service, the other queries and 8 tests written by Claude
+- ✅ `make lint` passes, `make test` 88 passed
+- Not included: how many seats are still free in each section. The frontend may want it
 <!-- notes:end -->

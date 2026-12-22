@@ -1,10 +1,11 @@
 import uuid
 from collections.abc import AsyncIterator, Iterator
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx2
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from seatrush.core.database import get_db
@@ -16,6 +17,7 @@ from seatrush.models.seat import Seat
 from seatrush.models.section import Section
 from seatrush.models.user import User
 from seatrush.routers.auth import current_user
+from seatrush.schemas.events import EventCreate
 from seatrush.schemas.venues import SectionCreate, VenueCreate, VenueResponse
 from seatrush.services import events as events_service
 from seatrush.services.venues import create_venue
@@ -184,3 +186,104 @@ async def test_nothing_is_saved_when_copying_the_seats_fails(
 
     assert await count(db_session, Event) == 0
     assert await count(db_session, EventSection) == 0
+
+
+async def add_show(db: AsyncSession, venue: VenueResponse, title: str, days: int) -> uuid.UUID:
+    """An event `days` from now (negative: in the past), with its prices and seats."""
+    starts_at = datetime.now(UTC) + timedelta(days=days)
+    data = event(
+        venue, title=title, starts_at=starts_at, sales_open_at=starts_at - timedelta(days=30)
+    )
+    return (await events_service.create_event(db, EventCreate.model_validate(data))).id
+
+
+async def test_list_shows_upcoming_events_soonest_first_in_pages(
+    db_session: AsyncSession, venue: VenueResponse
+) -> None:
+    for title, days in (("Third", 30), ("First", 10), ("Over", -1), ("Second", 20)):
+        await add_show(db_session, venue, title, days)
+
+    async with client() as c:
+        first = (await c.get("/events", params={"page_size": 2})).json()
+        second = (await c.get("/events", params={"page_size": 2, "page": 2})).json()
+
+    assert [e["title"] for e in first["items"]] == ["First", "Second"]
+    assert [e["title"] for e in second["items"]] == ["Third"]
+    assert (first["total"], second["page"], second["page_size"]) == (3, 2, 2)
+    assert first["items"][0]["venue"]["city"] == "Mumbai"
+
+
+@pytest.mark.parametrize("params", [{"page_size": 101}, {"page_size": 0}, {"page": 0}])
+async def test_page_limits_are_enforced(params: dict[str, int]) -> None:
+    async with client() as c:
+        assert (await c.get("/events", params=params)).status_code == 422
+
+
+async def test_event_page_shows_the_venue_and_the_price_of_each_section(
+    db_session: AsyncSession, venue: VenueResponse
+) -> None:
+    event_id = await add_show(db_session, venue, "Live", 10)
+
+    async with client() as c:
+        response = await c.get(f"/events/{event_id}")
+
+    assert response.status_code == 200
+    page = response.json()
+    assert (page["title"], page["venue"]["name"]) == ("Live", "Town Hall")
+    prices = [(s["name"], s["price_paise"]) for s in page["sections"]]
+    assert prices == [("Balcony", 150_000), ("Stalls", 150_000)]
+
+
+async def test_unknown_event_or_section_is_a_404(
+    db_session: AsyncSession, venue: VenueResponse
+) -> None:
+    pune = await make_venue(db_session, "Pune")
+    event_id = await add_show(db_session, venue, "Live", 10)
+
+    async with client() as c:
+        no_event = await c.get(f"/events/{uuid.uuid4()}")
+        other_venue = await c.get(f"/events/{event_id}/sections/{pune.sections[0].id}/seats")
+
+    assert (no_event.status_code, other_venue.status_code) == (404, 404)
+    assert no_event.json()["error"]["code"] == "EVENT_NOT_FOUND"
+    assert other_venue.json()["error"]["code"] == "SECTION_NOT_FOUND"
+
+
+async def test_seat_map_shows_one_section_in_order(
+    db_session: AsyncSession, venue: VenueResponse
+) -> None:
+    event_id = await add_show(db_session, venue, "Live", 10)
+    balcony = venue.sections[0].id
+
+    async with client() as c:
+        response = await c.get(f"/events/{event_id}/sections/{balcony}/seats")
+
+    assert response.status_code == 200
+    seats = response.json()["seats"]
+    expected = [("A", 1), ("A", 2), ("A", 3), ("B", 1), ("B", 2), ("B", 3)]
+    assert [(s["row"], s["number"]) for s in seats] == expected
+    in_section = await db_session.scalars(select(Seat.id).where(Seat.section_id == balcony))
+    assert {s["seat_id"] for s in seats} == {str(seat_id) for seat_id in in_section}
+
+
+async def test_a_seat_sold_for_one_event_is_still_available_for_another(
+    db_session: AsyncSession, venue: VenueResponse
+) -> None:
+    friday = await add_show(db_session, venue, "Friday", 10)
+    saturday = await add_show(db_session, venue, "Saturday", 11)
+    balcony = venue.sections[0].id
+    a1 = select(Seat.id).where(Seat.section_id == balcony, Seat.row == "A", Seat.number == 1)
+    await db_session.execute(
+        update(EventSeat)
+        .where(EventSeat.event_id == friday, EventSeat.seat_id == a1.scalar_subquery())
+        .values(status="sold")
+    )
+
+    async with client() as c:
+        maps = [
+            (await c.get(f"/events/{event_id}/sections/{balcony}/seats")).json()["seats"]
+            for event_id in (friday, saturday)
+        ]
+
+    assert [s["status"] for s in maps[0]] == ["sold"] + ["available"] * 5
+    assert [s["status"] for s in maps[1]] == ["available"] * 6
