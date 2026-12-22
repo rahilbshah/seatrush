@@ -1,7 +1,7 @@
 from typing import TypedDict
 from uuid import UUID
 
-from sqlalchemy import insert
+from sqlalchemy import insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from seatrush.models.seat import Seat
@@ -31,3 +31,12 @@ async def insert_seats(db: AsyncSession, seats: list[SeatRow]) -> None:
     """Insert many seats at once. add_all() sends one statement per seat: 6.4 s for 50,000
     seats, against 0.4 s for this (measured in task 15)."""
     await db.execute(insert(Seat), seats)
+
+
+async def get_by_id(db: AsyncSession, venue_id: UUID) -> Venue | None:
+    return await db.get(Venue, venue_id)
+
+
+async def get_section_ids(db: AsyncSession, venue_id: UUID) -> set[UUID]:
+    result = await db.scalars(select(Section.id).where(Section.venue_id == venue_id))
+    return set(result)

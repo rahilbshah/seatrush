@@ -28,9 +28,9 @@ Answer, `201`: the same fields plus `id`, `created_at` and `seat_count`. Times c
   real users arrive.
 
 ## Done when
-- [ ] `copy_venue_seats()` adds one `event_seats` row per seat of **this** venue, in one query.
+- [x] `copy_venue_seats()` adds one `event_seats` row per seat of **this** venue, in one query.
 - [x] `POST /events` works as above, in one transaction. Errors use our error shape.
-- [ ] `make lint` and `make test` pass. (Claude writes the tests.)
+- [x] `make lint` and `make test` pass. (Claude writes the tests.)
 
 ## Your step
 Write the body of `copy_venue_seats()` in `backend/seatrush/repositories/events.py`, at the
@@ -66,12 +66,10 @@ TablePro. Then put the `INSERT` in front of it.
 
 ## Notes
 <!-- notes:start -->
-Updated 15:13 (watch mode)
-- ✅ Written by Claude, for you to review: schemas, router, service, the other repository functions
-  and `tests/routers/test_events.py` (12 tests)
-- ⏳ `copy_venue_seats()` is yours. Until then `make test` shows **2 failed, 78 passed**, and both
-  failures come from this function
-- With a temporary version, since removed, all 80 passed and a 50,000-seat event took about 0.35 s
-
-**Next step:** the `TODO(human)` in `backend/seatrush/repositories/events.py`.
+Closed 2026-12-22 15:29
+- ✅ `copy_venue_seats()` written by Rahil: one `INSERT ... SELECT`
+- ✅ Schemas, router, service, the other repository functions and 12 tests written by Claude
+- ✅ `make lint` passes, `make test` 80 passed. A 50,000-seat event took 0.31 to 0.38 s
+- ⚠️ Still open: any logged-in user can create an event. Organizer accounts come later
+- The `SeatStatus` enum moves to task 18, where the code first changes a status
 <!-- notes:end -->
