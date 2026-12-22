@@ -11,7 +11,9 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "lint": "eslint . --max-warnings 0",
-    "test": "vitest run"
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",
@@ -32,6 +34,7 @@
     "eslint-plugin-import-x": "^4.20.4",
     "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^31.3.0",
+    "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0",
     "typescript-eslint": "^8.77.0",

@@ -1,4 +1,4 @@
-.PHONY: up down migrate logs web test test-backend test-frontend lint lint-backend lint-frontend loadtest help
+.PHONY: format up down migrate logs web test test-backend test-frontend lint lint-backend lint-frontend loadtest help
 
 help:
 	@echo "Available commands:"
@@ -8,6 +8,7 @@ help:
 	@echo "  make logs   - View logs of the backend service"
 	@echo "  make web    - Start the frontend on http://localhost:5173"
 	@echo "  make test   - Run backend and frontend tests"
+	@echo "  make format - Format backend and frontend code"
 	@echo "  make lint   - Run linters and format code"
 	@echo "  make loadtest SCENARIO=contention - Run a k6 scenario, then count oversold seats"
 	@echo "  make help   - Show this help message"
@@ -35,13 +36,17 @@ test-backend:
 test-frontend:
 	cd frontend && npm test
 
+format:
+	cd backend && uv run ruff format .
+	cd frontend && npm run format
+
 lint: lint-backend lint-frontend
 
 lint-backend:
 	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy . && uv run lint-imports
 
 lint-frontend:
-	cd frontend && npm run lint && npm run typecheck
+	cd frontend && npm run format:check && npm run lint && npm run typecheck
 
 SCENARIO ?= contention
 
