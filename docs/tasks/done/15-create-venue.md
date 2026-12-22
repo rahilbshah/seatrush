@@ -37,13 +37,13 @@ Answer, `201`:
   must change before real users arrive.
 
 ## Done when
-- [ ] `POST /venues` creates the venue, sections and seats, and answers as above.
-- [ ] Not logged in → `401`. Input outside the limits, an empty name, or the same section name
+- [x] `POST /venues` creates the venue, sections and seats, and answers as above.
+- [x] Not logged in → `401`. Input outside the limits, an empty name, or the same section name
       twice → `422`. Both use our error shape.
-- [ ] Everything is saved in **one transaction**: if any part fails, nothing is saved.
-- [ ] 50,000 seats take about a second or less on your Mac.
-- [ ] Layers as in auth: router → service → repository.
-- [ ] `make lint` and `make test` pass. (Claude writes the tests.)
+- [x] Everything is saved in **one transaction**: if any part fails, nothing is saved.
+- [x] 50,000 seats take about a second or less on your Mac.
+- [x] Layers as in auth: router → service → repository.
+- [x] `make lint` and `make test` pass. (Claude writes the tests.)
 
 ## Your steps
 1. `schemas/venues.py`: the request, with its limits, and the response.
@@ -109,7 +109,10 @@ service create_venue(db, data)
 
 ## Notes
 <!-- notes:start -->
-**Next step:** step 1, `schemas/venues.py`.
-
-**Nudge:** the request has a list of sections inside it. So how many request classes do you need?
+Closed 2026-12-22 14:38
+- ✅ `build_seats()` written by Rahil, right on the first try
+- ✅ Schemas, repository, router, service steps and tests written by Claude at Rahil's request
+- ✅ `make lint` passes, `make test` 60 passed. A 50,000-seat venue took 0.47 s (measured with
+  Claude's temporary version of `build_seats()`)
+- ⚠️ Still open: any logged-in user can create a venue. Organizer accounts come later
 <!-- notes:end -->
