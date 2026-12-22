@@ -15,7 +15,7 @@ recorded in `docs/adr/0002-repository-structure.md`; the short, enforceable vers
    Familiar from earlier projects; the rules below keep it from turning into one
    1,000-line file per layer.
 4. **Dependencies flow in one direction, enforced by tools, not willpower.**
-   `import-linter` for Python, ESLint `import/no-restricted-paths` for TypeScript.
+   `import-linter` for Python, ESLint `import-x/no-restricted-paths` for TypeScript.
 5. **Shared code is earned.** Nothing is shared between components until a second one
    genuinely needs it. Duplication is cheaper than the wrong abstraction.
 6. **Product code and tooling are separate.** `loadtest/` and `paysim/` exist to test
@@ -96,7 +96,7 @@ frontend/src/
 ├── types/ · lib/ · testing/
 ```
 - **Imports only go down:** pages → components/hooks → services → types/lib. Components
-  never import pages. Enforced with ESLint `import/no-restricted-paths`.
+  never import pages. Enforced with ESLint `import-x/no-restricted-paths`.
 - **Import files directly, no barrel `index.ts` files.** bulletproof-react dropped them
   because they interfere with Vite's tree shaking.
 - File names are kebab-case (`seat-grid.tsx`); component names are PascalCase.

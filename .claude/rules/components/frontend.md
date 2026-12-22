@@ -2,7 +2,7 @@
 paths:
   - "frontend/**"
 ---
-<!-- last-reviewed: 2026-11-30 -->
+<!-- last-reviewed: 2026-12-22 -->
 # Component: frontend (app)
 
 **Purpose:** the React SPA for fans and organizers.
@@ -21,7 +21,7 @@ frontend/src/
 
 ## Rules
 - Imports only go down: pages → components/hooks → services → types/lib. Components
-  never import pages. Enforced by ESLint `import/no-restricted-paths`. (ADR-0002)
+  never import pages. Enforced by ESLint `import-x/no-restricted-paths`. (ADR-0002)
 - Import files directly; no barrel `index.ts` files. *Why: they interfere with Vite tree
   shaking (bulletproof-react).* (ADR-0002)
 - File names kebab-case (`seat-grid.tsx`); component names PascalCase. (setup)
@@ -29,6 +29,8 @@ frontend/src/
 - All server data goes through TanStack Query hooks in `hooks/`, which call `services/`;
   no `fetch` inside components or pages. (setup)
 - API base URL comes from `import.meta.env.VITE_API_URL` via `src/lib/config.ts`. (setup)
+- The browser calls `/api/...`; locally, Vite's proxy passes it on to the backend without `/api`. *Why:
+  no CORS setup, the session cookie just works, and page paths never clash with API paths.* (task 11)
 - Format money (paise → ₹) and dates (UTC → IST) only at display time, in one helper each. (setup)
 - Never trust the client for prices or availability; the UI only displays what the API says. (setup)
 - Handle loading, error and empty states for every query. (setup)

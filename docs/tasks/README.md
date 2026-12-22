@@ -43,8 +43,8 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | 08 | Import boundaries with import-linter (Claude wrote it at Rahil's request) | ★★ | done |
 | 09 | Auth decision: Redis sessions ([ADR-0003](../adr/0003-auth-sessions-in-redis.md)) | ★★ | done |
 | 10 | Register / login / logout / me, argon2 hashing: [10a hashing](done/10a-password-hashing.md) ✅ → [10b register](done/10b-register.md) ✅ → [10c login/logout](done/10c-login-logout.md) ✅ → [10d me](done/10d-me.md) ✅ | ★★★ | done |
-| 11 | Frontend scaffold; calls `/healthz` with TanStack Query | ★★ | after booking |
-| 12 | Frontend login/register pages + protected route | ★★★ | after booking |
+| 11 | [Frontend scaffold; calls `/healthz` with TanStack Query](done/11-frontend-scaffold.md) | ★★ | done |
+| 12 | Frontend login/register pages + protected route | ★★★ | next |
 | 13 | [Production server mode](done/13-production-server.md): `uvicorn --workers` in the image, `--reload` only in `compose.override.yaml` | ★★ | done |
 
 

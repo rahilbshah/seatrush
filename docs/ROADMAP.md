@@ -27,14 +27,15 @@ yourself at least once; those are the core of this phase.
 - [x] `backend/` with `uv`; FastAPI app (flat `main.py`, no factory); config via `pydantic-settings`
 - [x] `/healthz` (liveness) and `/readyz` (readiness: checks DB and Redis). Know the difference.
 - [x] Async SQLAlchemy session handling + Alembic; first migration (`users` table)
-- [ ] Docker Compose: api, web, postgres, redis, each with a health check
+- [x] Docker Compose: api, postgres, redis, each with a health check. The frontend runs with
+      `make web`, not in Compose (Rahil, 2026-12-22)
 - [x] Multi-stage Dockerfile for the API (non-root user, small image)
-- [ ] `frontend/`: React + Vite + TS app that calls `/healthz` through TanStack Query
+- [x] `frontend/`: React + Vite + TS app that calls `/healthz` through TanStack Query
 - [ ] Makefile: `up`, `down`, `test`, `lint`, `migrate`, `seed`
 - [x] pytest setup with a real Postgres test database (not SQLite) and per-test isolation
 - [ ] GitHub Actions CI: ruff, mypy, pytest (Postgres via testcontainers), web lint + typecheck + build
 - [ ] Boundary enforcement in CI: import-linter contracts for the API, ESLint
-      `import/no-restricted-paths` for the web app (rules in `.claude/rules/structure.md`)
+      `import-x/no-restricted-paths` for the web app (rules in `.claude/rules/structure.md`)
 - [x] `/adr auth approach` → write the auth ADR (JWT + refresh rotation vs Redis sessions)
 - [x] Register / login / logout / me, with argon2 password hashing and tests
 - [ ] Frontend: login and register pages, protected route

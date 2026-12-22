@@ -36,7 +36,7 @@ Each component's conventions load automatically when you work on its files.
 | Component | Kind | Path | Status | Rules file | Since |
 |---|---|---|---|---|---|
 | backend | app | backend | building | .claude/rules/components/backend.md | Phase 0 |
-| frontend | app | frontend | planned | .claude/rules/components/frontend.md | Phase 0 |
+| frontend | app | frontend | building | .claude/rules/components/frontend.md | Phase 0 |
 | loadtest | tool | loadtest | building | .claude/rules/components/loadtest.md | Phase 1 |
 
 Kinds: `app` (product we deploy) · `tool` (tests/operates the product).
@@ -64,7 +64,7 @@ Read these when relevant. Don't load them all every session.
 - Decided later by ADR: broker, observability stack, AWS compute, AI model/framework
 
 ## Commands (run `make help` for the list)
-`make up` · `make down` · `make logs` · `make migrate` · `make test` · `make lint` · `make loadtest SCENARIO=<name>`
+`make up` · `make web` · `make down` · `make logs` · `make migrate` · `make test` · `make lint` · `make loadtest SCENARIO=<name>`
 Not built yet: `make seed` (with the Phase 1 seed script). Until it exists, say so. Don't invent
 alternatives.
 
