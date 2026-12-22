@@ -38,7 +38,7 @@ yourself at least once; those are the core of this phase.
       `import-x/no-restricted-paths` for the web app (rules in `.claude/rules/structure.md`)
 - [x] `/adr auth approach` → write the auth ADR (JWT + refresh rotation vs Redis sessions)
 - [x] Register / login / logout / me, with argon2 password hashing and tests
-- [ ] Frontend: login and register pages, protected route
+- [x] Frontend: login and register pages, protected route
 
 **Break it:** stop Postgres while the API is running. What do `/healthz`, `/readyz` and a
 normal request return? Is that what a load balancer needs?

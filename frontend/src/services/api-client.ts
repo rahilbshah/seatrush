@@ -30,14 +30,29 @@ async function toApiError(response: Response): Promise<ApiError> {
   );
 }
 
-/** GET a JSON answer. Throws ApiError on a non-2xx status. `signal` cancels the request. */
-export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
+async function request<T>(path: string, init: RequestInit): Promise<T> {
   const timeout = AbortSignal.timeout(API_TIMEOUT_MS);
   const response = await fetch(`${API_URL}${path}`, {
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    ...init,
+    signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
   });
   if (!response.ok) {
     throw await toApiError(response);
   }
-  return (await response.json()) as T;
+  // 204 has no body, for example after logging out.
+  return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+/** GET a JSON answer. Throws ApiError on a non-2xx status. `signal` cancels the request. */
+export function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
+  return request<T>(path, signal ? { signal } : {});
+}
+
+/** POST a JSON body. Throws ApiError on a non-2xx status. */
+export function apiPost<T>(path: string, body?: unknown): Promise<T> {
+  return request<T>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 }
