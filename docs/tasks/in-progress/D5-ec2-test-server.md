@@ -219,34 +219,32 @@ on the box (step 6)   fetch compose files at a commit SHA (public repo)
 
 ## Notes
 <!-- notes:start -->
-Updated 2026-12-22 (watch mode)
-**Status: network ✅ and IAM ✅ applied. Next: the server itself (step 4b, `server.tf`).**
+Updated 11:00 (watch mode)
+**Decision 2026-12-22 (Rahil): Ubuntu 24.04 instead of Amazon Linux 2023**, because you know
+Ubuntu well. Where the task above says AL2023 or "HTTPS out only", this replaces it.
 
-**Done**
-- ✅ **Step 3, network:** applied by you, checked in AWS, committed (`309d338`).
-- ✅ **Step 4a, IAM:** applied by you; `plan` → **No changes**. Checked in AWS (read-only): role
-  `seatrush-ssm-ec2` trusts only the EC2 service; 2 policies attached (your pull policy and
-  `AmazonSSMManagedInstanceCore`), none inline; instance profile `seatrush-dev-ec2` holds the
-  role. Policy simulation on the repo: pull **allowed**, `ecr:PutImage` **denied**.
+**Status:**
+- ✅ Network, IAM role + instance profile: applied
+- ✅ Security group: no inbound; outbound 443 and 80 (Ubuntu packages)
+- ✅ **Server applied by you:** `t3.small`, Ubuntu 24.04, IMDSv2 required; `plan` → No changes
+- ✅ On the server (checked over SSM): SSM **Online**; boot script finished in 51 s with no
+  errors; Docker 29.1.3 active and enabled; Compose 2.40.3; AWS CLI 2.44.6; `ubuntu` is in the
+  `docker` group; 12 GB disk free
+- ✅ `outputs.tf` · ✅ `ci.yml` `paths:` filter (`d7495b4`)
+- ⏳ Filter proof: the push that adds it still runs CI; the next docs-only push shouldn't
+- ⏳ `/seatrush/dev/postgres_password` in Parameter Store
+- ⏳ `compose.prod.yaml`
+- ⏳ First deploy by hand, API through port forwarding
+- ⏳ `destroy`: ECR images and the parameter must survive
 
-**Do next, in this order (`server.tf`, a script file, `outputs.tf`)**
-1. ⬜ **Look up the AMI:** data source `aws_ssm_parameter`, label `al2023`, with the parameter
-   name from the Gotchas section. Its value is the AMI ID.
-2. ⬜ **Write the boot script** in its own file, `user_data.sh`: install Docker, start it and
-   enable it at boot, install the Compose plugin. It runs as root, once, at first boot, so no
-   `sudo`. Make it stop on the first error. The package names are ⚠️ unverified until we look
-   on the server.
-3. ⬜ **The instance:** `aws_instance`, label `server`, Name `seatrush-dev`. It needs: the AMI,
-   `t3.small`, your subnet, your security group, your instance profile (by **name**),
-   IMDSv2 required, an encrypted `gp3` root disk, and the script as `user_data`. Decide what
-   should happen when the script changes later (`user_data_replace_on_change`).
-4. ⬜ **Output** the instance ID in `outputs.tf`. Every SSM command needs it.
-5. ⬜ **`terraform plan` → expect 1 to add** → (yes) `apply`. **Costs start here:** about
-   $0.027/hour while it exists. Destroy it when you stop for the day.
-6. ⬜ Open a session with SSM and check Docker, Compose and the agent.
+💰 **The server has been running since 10:58, about $0.03/hour. Destroy it when you stop.**
 
-**After that**
-- ⬜ Step 2: create `/seatrush/dev/postgres_password` with the CLI (needed for the deploy).
-- ⬜ Step 0: `paths:` filter in `ci.yml`. Do it **before** pushing to `main`.
-- ⬜ Step 5: `compose.prod.yaml` → step 6: first deploy by hand → step 7: destroy.
+**Next step:** create the password parameter (Hints, Level 2 has the command), then
+`compose.prod.yaml`.
+**Nudge:** `compose.yaml` already describes all three services. Which few things must be
+different on a server that has no source code?
+
+**Good to know:** the server is **replaced** (Postgres data lost) when you change the script,
+or when Canonical publishes a new AMI and you apply. Read the plan first.
+SSM logs you in as `ssm-user`; `sudo -iu ubuntu` switches to the user you're used to.
 <!-- notes:end -->

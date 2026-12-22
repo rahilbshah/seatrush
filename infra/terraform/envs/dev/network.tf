@@ -58,6 +58,15 @@ resource "aws_security_group" "dev_sg" {
   }
 }
 
+resource "aws_vpc_security_group_egress_rule" "dev_http_outbound" {
+  security_group_id = aws_security_group.dev_sg.id
+  description       = "Allow HTTP outbound for Ubuntu package downloads"
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 80
+  to_port           = 80
+  ip_protocol       = "tcp"
+}
+
 resource "aws_vpc_security_group_egress_rule" "dev_https_outbound" {
   security_group_id = aws_security_group.dev_sg.id
   description       = "Allow HTTPS outbound so the dev server can reach the internet"
