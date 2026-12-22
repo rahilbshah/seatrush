@@ -1,0 +1,14 @@
+services:
+  backend:
+    image: 176633830801.dkr.ecr.ap-south-1.amazonaws.com/seatrush/backend:${TAG:?TAG not set}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+  
+  postgres:
+    restart: unless-stopped
+  
+  redis:
+    restart: unless-stopped

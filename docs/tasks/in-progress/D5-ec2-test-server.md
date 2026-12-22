@@ -219,9 +219,12 @@ on the box (step 6)   fetch compose files at a commit SHA (public repo)
 
 ## Notes
 <!-- notes:start -->
-Updated 11:00 (watch mode)
+Updated 12:14 (watch mode)
 **Decision 2026-12-22 (Rahil): Ubuntu 24.04 instead of Amazon Linux 2023**, because you know
 Ubuntu well. Where the task above says AL2023 or "HTTPS out only", this replaces it.
+**Decision 2026-12-22 (Rahil): destroy the server between sessions**, don't stop it. If that
+gets annoying: stopping costs about $1.46/month for the disk and keeps the data, but then
+`server.tf` needs `ignore_changes` on `ami`, or a new Ubuntu image would replace the server.
 
 **Status:**
 - ✅ Network, IAM role + instance profile: applied
@@ -232,17 +235,25 @@ Ubuntu well. Where the task above says AL2023 or "HTTPS out only", this replaces
   `docker` group; 12 GB disk free
 - ✅ `outputs.tf` · ✅ `ci.yml` `paths:` filter (`d7495b4`)
 - ⏳ Filter proof: the push that adds it still runs CI; the next docs-only push shouldn't
-- ⏳ `/seatrush/dev/postgres_password` in Parameter Store
-- ⏳ `compose.prod.yaml`
+- ✅ `/seatrush/dev/postgres_password`: `SecureString`, version 1, created by you. The server
+  can read and decrypt it with its role (checked by length only: 48 hex characters)
+- ✅ `compose.prod.yaml`: image from ECR by `${TAG}`, port on the server only, `DATABASE_URL`
+  built from the password, restart on all three. Tested merged with a dummy `.env`
 - ⏳ First deploy by hand, API through port forwarding
 - ⏳ `destroy`: ECR images and the parameter must survive
 
 💰 **The server has been running since 10:58, about $0.03/hour. Destroy it when you stop.**
 
-**Next step:** create the password parameter (Hints, Level 2 has the command), then
-`compose.prod.yaml`.
-**Nudge:** `compose.yaml` already describes all three services. Which few things must be
-different on a server that has no source code?
+**Next step:** push `main` (your yes). The server downloads the compose files from GitHub, and
+CI builds an image with the matching tag. Then the first deploy, on the server as `ubuntu`:
+1. download `compose.yaml` and `compose.prod.yaml` at the commit you deploy
+2. write `.env` (`chmod 600`): `TAG`, `POSTGRES_USER`, `POSTGRES_PASSWORD` (from Parameter
+   Store), `POSTGRES_DB`, `REDIS_URL`
+3. log in to ECR, pull the images
+4. run the migrations, start everything, check all three are healthy
+
+**Nudge:** the merged file still has `build:` from `compose.yaml`, but the server has no source.
+Which option tells `docker compose up` never to build?
 
 **Good to know:** the server is **replaced** (Postgres data lost) when you change the script,
 or when Canonical publishes a new AMI and you apply. Read the plan first.
