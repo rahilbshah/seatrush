@@ -40,31 +40,33 @@ Pick the paths that affect the build/test job (hint: what does the job read?). L
 `pull_request:` unfiltered. **Proof:** a docs-only push to `main` starts no run.
 
 ## Done when
+(Built with Ubuntu 24.04 instead of AL2023, so outbound port 80 is open too; see Notes.)
+
 **Terraform (`envs/dev/`)**
-- [ ] VPC + one public subnet + internet gateway + route table (`0.0.0.0/0` → IGW) + association.
-- [ ] Security group with **no ingress** and egress allowing HTTPS out (SSM, ECR, packages).
-- [ ] IAM role for EC2 + instance profile:
+- [x] VPC + one public subnet + internet gateway + route table (`0.0.0.0/0` → IGW) + association.
+- [x] Security group with **no ingress** and egress allowing HTTPS out (SSM, ECR, packages).
+- [x] IAM role for EC2 + instance profile:
       `AmazonSSMManagedInstanceCore` **plus** your own policy for **pulling from the
       `seatrush/backend` repo only** (not the `*`-wide ECR read-only managed policy).
-- [ ] `aws_instance`: t3.small, AMI from the public SSM parameter (latest AL2023 x86_64),
+- [x] `aws_instance`: t3.small, AMI from the public SSM parameter (latest AL2023 x86_64),
       `metadata_options { http_tokens = "required" }`, encrypted gp3 root volume,
       `user_data` that installs Docker + the Compose plugin and starts Docker.
-- [ ] Outputs: instance ID (you'll need it for every SSM command).
-- [ ] `fmt -check -recursive` and `validate` pass; you confirm every `apply` in chat.
+- [x] Outputs: instance ID (you'll need it for every SSM command).
+- [x] `fmt -check -recursive` and `validate` pass; you confirm every `apply` in chat.
 
 **The stack**
-- [ ] `compose.prod.yaml` at the repo root: backend uses `image:` from ECR (no build on the
+- [x] `compose.prod.yaml` at the repo root: backend uses `image:` from ECR (no build on the
       server), `restart: unless-stopped` on all three services, backend published on
       **`127.0.0.1:8000`** only. Works together with `compose.yaml`
       (`docker compose -f compose.yaml -f compose.prod.yaml ...`).
-- [ ] `/seatrush/dev/postgres_password` exists in Parameter Store (`SecureString`).
+- [x] `/seatrush/dev/postgres_password` exists in Parameter Store (`SecureString`).
 
 **Proof (by hand, over SSM)**
-- [ ] On the box: `docker version`, `docker compose version`, SSM agent running.
-- [ ] Stack up: migrations run, all three containers healthy.
-- [ ] From your Mac through port forwarding: `/healthz` and `/readyz` answer 200; register +
+- [x] On the box: `docker version`, `docker compose version`, SSM agent running.
+- [x] Stack up: migrations run, all three containers healthy.
+- [x] From your Mac through port forwarding: `/healthz` and `/readyz` answer 200; register +
       login + `/me` work.
-- [ ] `terraform destroy` → everything in `envs/dev` gone; ECR images and the parameter
+- **Moved to D6:** `terraform destroy` → everything in `envs/dev` gone; ECR images and the parameter
       still there. (`apply` again later = a fresh server in minutes.)
 
 ## Your steps
@@ -219,12 +221,12 @@ on the box (step 6)   fetch compose files at a commit SHA (public repo)
 
 ## Notes
 <!-- notes:start -->
-Updated 13:52 (watch mode)
+Closed 2026-12-22 14:00
 **Decision 2026-12-22 (Rahil): Ubuntu 24.04 instead of Amazon Linux 2023**, because you know
 Ubuntu well. Where the task above says AL2023 or "HTTPS out only", this replaces it.
-**Decision 2026-12-22 (Rahil): destroy the server between sessions**, don't stop it. If that
-gets annoying: stopping costs about $1.46/month for the disk and keeps the data, but then
-`server.tf` needs `ignore_changes` on `ami`, or a new Ubuntu image would replace the server.
+**Decision 2026-12-22 (Rahil): keep this server for D6**, stop it during breaks, and destroy it
+at the end of D6. Stopping costs about $1.46/month for the disk and keeps the data. A new Ubuntu
+AMI would still replace the server on `apply`, so read the plan first.
 
 **Status:**
 - ✅ Network, IAM role + instance profile: applied
@@ -234,14 +236,12 @@ gets annoying: stopping costs about $1.46/month for the disk and keeps the data,
   errors; Docker 29.1.3 active and enabled; Compose 2.40.3; AWS CLI 2.44.6; `ubuntu` is in the
   `docker` group; 12 GB disk free
 - ✅ `outputs.tf` · ✅ `ci.yml` `paths:` filter (`d7495b4`)
-- ⏳ Filter proof: the push that adds it still runs CI; the next docs-only push shouldn't
+- ✅ Filter proof: pushing `9d3a7d8` (only `compose.prod.yaml` + docs) started no CI run
 - ✅ `/seatrush/dev/postgres_password`: `SecureString`, version 1, created by you. The server
   can read and decrypt it with its role (checked by length only: 48 hex characters)
 - ✅ `compose.prod.yaml`: image from ECR by `${TAG}`, port on the server only, `DATABASE_URL`
   built from the password, restart on all three. Tested merged with a dummy `.env`
-- ⏳ `destroy`: ECR images and the parameter must survive
-
-💰 **The server has been running since 10:58, about $0.03/hour. Destroy it when you stop.**
+- ➡️ `destroy` check moved to D6
 
 - ✅ first deploy by hand, image `342f702`: all three containers healthy, `/healthz` and
   `/readyz` return 200, migrations at the latest version (`1d81dc403193`)
@@ -249,11 +249,12 @@ gets annoying: stopping costs about $1.46/month for the disk and keeps the data,
 - ✅ from your Mac through the SSM tunnel (port 8001): register 201, login 200, me 200. The
   session is in Redis on the server
 - ✅ `ENVIRONMENT` defaults to `production` in `compose.prod.yaml` (seen in the merged config)
-- ⏳ on the server: download the new `compose.prod.yaml`, start again, log in and look for
-  `Secure` in `set-cookie`
+- ✅ server runs as `production`: the login cookie is `Secure`. Through the tunnel: login 200,
+  me 200, logout 204, me after logout 401. So curl 8.7.1 does send `Secure` cookies to
+  `http://localhost` (browsers not tested)
+- Download compose files with the **full** commit SHA; the short one gives a 404
 
-**Next step:** the deploy part of D5 is done. Left: the `destroy` check and the filter proof.
-Open question: stop the server until D6 works (no repeating the manual deploy), or destroy now?
+**Done.** Continue with [D6](../in-progress/D6-deploy-from-ci.md).
 
 **Good to know:** the server is **replaced** (Postgres data lost) when you change the script,
 or when Canonical publishes a new AMI and you apply. Read the plan first.
