@@ -24,6 +24,11 @@ you open only when stuck gave the same learning in less time than no help
 ([Hou, Ericson & Wang 2023](https://par.nsf.gov/servlets/purl/10510493)).
 These studies are on students, not senior engineers, so treat them as a guide.
 
+## Order (decided by Rahil, 2026-12-22)
+1. **Booking:** tasks 14 to 19
+2. **Frontend:** tasks 11 and 12, then the event and booking pages
+3. **AWS on Fargate:** D8
+
 ## Phase 0 board
 | # | Task | ★ | Status |
 |---|---|---|---|
@@ -38,8 +43,8 @@ These studies are on students, not senior engineers, so treat them as a guide.
 | 08 | Import boundaries with import-linter (Claude wrote it at Rahil's request) | ★★ | done |
 | 09 | Auth decision: Redis sessions ([ADR-0003](../adr/0003-auth-sessions-in-redis.md)) | ★★ | done |
 | 10 | Register / login / logout / me, argon2 hashing: [10a hashing](done/10a-password-hashing.md) ✅ → [10b register](done/10b-register.md) ✅ → [10c login/logout](done/10c-login-logout.md) ✅ → [10d me](done/10d-me.md) ✅ | ★★★ | done |
-| 11 | Frontend scaffold; calls `/healthz` with TanStack Query | ★★ | |
-| 12 | Frontend login/register pages + protected route | ★★★ | |
+| 11 | Frontend scaffold; calls `/healthz` with TanStack Query | ★★ | after booking |
+| 12 | Frontend login/register pages + protected route | ★★★ | after booking |
 | 13 | [Production server mode](done/13-production-server.md): `uvicorn --workers` in the image, `--reload` only in `compose.override.yaml` | ★★ | done |
 
 
@@ -64,7 +69,7 @@ Small tasks, about one sitting each. Later ones get their file when you reach th
 | D5 | [EC2 test server (t3.small, own VPC, SSM only), `compose.prod.yaml`, Parameter Store; first deploy by hand](done/D5-ec2-test-server.md) | ★★★ | done |
 | D6 | [Deploy from CI over SSM; `make` targets; deploy to a brand-new server](todo/D6-deploy-from-ci.md) | ★★★ | dropped 2026-12-22, replaced by D8 |
 | D7 | Extras: Packer AMI with Docker baked in (start from your `devops/terraform/03-ami-bake/image.pkr.hcl`; Packer binary not installed on this Mac); CloudWatch logs + alarm | ★★ | |
-| D8 | AWS on ECS Fargate: ALB, RDS, ElastiCache, deploy from CI, all in Terraform; created for a session and destroyed after. Needs an ADR first (AWS compute) | ★★★ | after booking works (decided 2026-12-22) |
+| D8 | AWS on ECS Fargate: ALB, RDS, ElastiCache, deploy from CI, all in Terraform; created for a session and destroyed after. Needs an ADR first (AWS compute) | ★★★ | after booking and the frontend (decided 2026-12-22) |
 
 Already done: `git init` · backend scaffold (uv, settings) · Dockerfile · `/healthz`.
 Claude writes the next task file when you start the one before it, so each one can
