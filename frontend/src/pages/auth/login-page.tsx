@@ -1,6 +1,3 @@
-// TODO(human) 2: the login form, in the same form as register-page.tsx.
-//   heading "Log in", fields "Email" and "Password", button "Log in"
-
 import type { SubmitEvent } from "react";
 import { Button } from "../../components/ui/button";
 import { FormError } from "../../components/ui/form-error";
@@ -8,10 +5,10 @@ import { TextField } from "../../components/ui/text-field";
 import { useLogin } from "../../hooks/use-login";
 import { useLocation, useNavigate } from "react-router";
 
-//   after logging in: go to the page the user wanted, or to /account
 export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  // Set by ProtectedRoute: the page the user wanted before logging in.
   const from = location.state?.from ?? "/account";
   const { mutate, isPending, error } = useLogin();
 

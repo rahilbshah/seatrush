@@ -12,7 +12,7 @@ const refused = new Counter("orders_refused");
 const errors = new Counter("orders_errors");
 
 export const options = {
-  // TODO(human) 1: BUYERS virtual users, each buying exactly once.
+  // Each buyer buys exactly once.
   scenarios: {
     rush: { executor: "per-vu-iterations", vus: BUYERS, iterations: 1 }
   }
@@ -25,12 +25,11 @@ export function setup() {
 
 // One buyer. `sale` is { eventId, seatIds, sessions }.
 export default function (sale) {
-  // TODO(human) 2: pick this buyer's session and seat.
+  // __VU starts at 1. The % spreads the buyers evenly over the seats.
   const session = sale.sessions[__VU - 1]
   const seat = sale.seatIds[(__VU - 1) % sale.seatIds.length]
-  // TODO(human) 3: send POST /orders as that buyer.
   const response = http.post(`${BASE_URL}/orders`, JSON.stringify({ event_id: sale.eventId, seat_ids: [seat] }), { cookies: { session_id: session }, headers: { "Content-Type": "application/json" } });
-  // TODO(human) 4: check the answer: sold, refused, or something that should never happen?
+  // A refusal is a correct answer here, so it is counted apart from real errors.
   if (response.status === 201) sold.add(1);
   else if (response.status === 409) refused.add(1);
   else {
