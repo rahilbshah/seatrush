@@ -59,7 +59,7 @@ Small tasks, about one sitting each. Later ones get their file when you reach th
 | 17 | [Public API: list events, event page, seat map](done/17-public-events.md) | ★★ | done |
 | 18a | [Order tables: `orders`, `tickets`](done/18a-order-tables.md) | ★★ | done |
 | 18b | [Booking v0: `POST /orders`, naive on purpose](done/18b-booking-v0.md) | ★★★ | done |
-| 19 | Load test it and watch it oversell | ★★★ | |
+| 19 | [Load test it and watch it oversell](done/19-contention-test.md) | ★★★ | done |
 
 ## DevOps slice: AWS test server (Phase 7 pulled forward, decided 2026-12-18)
 | # | Task | ★ | Status |

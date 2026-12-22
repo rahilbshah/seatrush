@@ -20,6 +20,7 @@ flowchart LR
   API --> R[(Redis - sessions or unused yet)]
 ```
 Everything runs locally with Docker Compose. CI runs lint, type checks and tests.
+`loadtest/` (k6) runs on the laptop and calls the API like any client.
 
 ## Where it is heading (sketch, not a commitment)
 ```mermaid
