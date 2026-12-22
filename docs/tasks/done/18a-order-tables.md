@@ -18,16 +18,16 @@ deleted something else.
   with payments in Phase 3 (proposed by Claude).
 
 ## Done when
-- [ ] `Order` and `Ticket` models, one file each. UUID and timestamps as usual.
-- [ ] `orders`: its user, its event.
-- [ ] `tickets`: its order, its event seat, `price_paise`.
-- [ ] The **database** refuses:
+- [x] `Order` and `Ticket` models, one file each. UUID and timestamps as usual.
+- [x] `orders`: its user, its event.
+- [x] `tickets`: its order, its event seat, `price_paise`.
+- [x] The **database** refuses:
       - a negative price
       - deleting a user or an event that has orders
       - deleting an order that has tickets
-- [ ] Every foreign key has an index (`migrations.md`). There is no unique rule here to cover one.
-- [ ] One migration; `upgrade` → `downgrade` → `upgrade` works.
-- [ ] `make lint` and `make test` pass. (Claude writes the tests.)
+- [x] Every foreign key has an index (`migrations.md`). There is no unique rule here to cover one.
+- [x] One migration; `upgrade` → `downgrade` → `upgrade` works.
+- [x] `make lint` and `make test` pass. (Claude writes the tests.)
 
 ## Your steps
 1. `models/order.py`, then `models/ticket.py`.
@@ -68,8 +68,10 @@ make lint && make test
 
 ## Notes
 <!-- notes:start -->
-Updated 15:39 (watch mode)
-- ⏳ `Order` · ⏳ `Ticket` · ⏳ `env.py` · ⏳ migration
-
-**Next step:** `backend/seatrush/models/order.py`.
+Closed 2026-12-22 15:58
+- ✅ Models, migration `91ce62372435` and 6 tests written by Claude at Rahil's request: Rahil has
+  already written models and migrations in tasks 14 and 16a
+- ✅ up → down → up works on a throwaway database; the local database is on the new version
+- ✅ `make lint` passes, `make test` 94 passed
+- ⚠️ Two tickets for one seat are still possible, on purpose, until Phase 3
 <!-- notes:end -->
