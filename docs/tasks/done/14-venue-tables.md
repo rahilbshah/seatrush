@@ -8,16 +8,16 @@ frontend (tasks 11 and 12), decided by Rahil on 2026-12-22.
 **New dependencies:** none.
 
 ## Done when
-- [ ] `Venue`, `Section` and `Seat` models, one file each, in `backend/seatrush/models/`.
-- [ ] All three follow our data rules, like `User`: UUID made by Postgres, `created_at`,
+- [x] `Venue`, `Section` and `Seat` models, one file each, in `backend/seatrush/models/`.
+- [x] All three follow our data rules, like `User`: UUID made by Postgres, `created_at`,
       `updated_at`.
-- [ ] `venues`: name, city. `sections`: its venue, name. `seats`: its section, row (`"A"`),
+- [x] `venues`: name, city. `sections`: its venue, name. `seats`: its section, row (`"A"`),
       number (`12`).
-- [ ] The **database** refuses: a section without a venue, a seat without a section, the same
+- [x] The **database** refuses: a section without a venue, a seat without a section, the same
       section name twice in one venue, the same row + number twice in one section.
-- [ ] One migration creates all three, and its `downgrade()` removes them.
-- [ ] Proof: `upgrade head` → `downgrade -1` → `upgrade head` work.
-- [ ] `make lint` and `make test` pass. (Claude writes the tests.)
+- [x] One migration creates all three, and its `downgrade()` removes them.
+- [x] Proof: `upgrade head` → `downgrade -1` → `upgrade head` work.
+- [x] `make lint` and `make test` pass. (Claude writes the tests.)
 
 ## Your steps
 1. The three models. `models/user.py` is your pattern.
@@ -73,7 +73,23 @@ Seat      section_id → sections.id row, number     unique: section + row + num
 
 ## Notes
 <!-- notes:start -->
-**Next step:** the `Venue` model.
+Closed 2026-12-22 14:34
+- ✅ `Venue` is done: two cities can both have a "Town Hall". (Optional: name + city unique
+  together, so the same venue can't be added twice)
+- ✅ **Decision (Rahil): `CASCADE`** from venue to sections to seats, because they mean nothing
+  without the venue. Tickets must **not** cascade (task 18): then Postgres refuses to delete a
+  venue with sold tickets (tested)
+- ✅ `Section` is done: unique on (venue, name), which also serves "all sections of this venue",
+  so no extra index is needed. ruff and mypy pass
+- ✅ `Seat` is done: unique on (section, row, number), which also serves "all seats of this
+  section". ruff and mypy pass
+- ✅ `env.py`: Alembic sees `venues`, `sections` and `seats` (`alembic check`)
+- ✅ Migration `d38e6ffbd66b`: right tables, rules and order. up → down → up works on a
+  throwaway database, and Alembic finds no difference with your models
+- ✅ `make lint` passes, `make test` 48 passed, local database is on `d38e6ffbd66b`
+- ✅ Tests by Claude, for you to review: `backend/tests/models/test_venue.py`
 
-**Nudge:** which columns of `User` can you reuse as they are?
+**For next time:** after `alembic revision --autogenerate`, run `ruff check --fix`, then
+`ruff format` as a separate command. The first one exits with an error while long lines remain,
+and only the second one fixes those.
 <!-- notes:end -->

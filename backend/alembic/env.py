@@ -7,7 +7,10 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
 from seatrush.core.database import DATABASE_URL, Base
+from seatrush.models.seat import Seat  # noqa: F401  (registers the table on Base.metadata)
+from seatrush.models.section import Section  # noqa: F401  (registers the table on Base.metadata)
 from seatrush.models.user import User  # noqa: F401  (registers the table on Base.metadata)
+from seatrush.models.venue import Venue  # noqa: F401  (registers the table on Base.metadata)
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

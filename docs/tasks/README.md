@@ -52,7 +52,7 @@ These studies are on students, not senior engineers, so treat them as a guide.
 Small tasks, about one sitting each. Later ones get their file when you reach them.
 | # | Task | ★ | Status |
 |---|---|---|---|
-| 14 | [Tables: `venues`, `sections`, `seats`](in-progress/14-venue-tables.md) | ★★ | in progress |
+| 14 | [Tables: `venues`, `sections`, `seats`](done/14-venue-tables.md) | ★★ | done |
 | 15 | API: create a venue with its seats | ★★ | |
 | 16 | Events: tables, create an event, prices | ★★ | |
 | 17 | Public API: list events, event page, seat map | ★★ | |
