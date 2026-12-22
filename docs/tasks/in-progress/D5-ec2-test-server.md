@@ -219,7 +219,7 @@ on the box (step 6)   fetch compose files at a commit SHA (public repo)
 
 ## Notes
 <!-- notes:start -->
-Updated 12:14 (watch mode)
+Updated 13:52 (watch mode)
 **Decision 2026-12-22 (Rahil): Ubuntu 24.04 instead of Amazon Linux 2023**, because you know
 Ubuntu well. Where the task above says AL2023 or "HTTPS out only", this replaces it.
 **Decision 2026-12-22 (Rahil): destroy the server between sessions**, don't stop it. If that
@@ -239,21 +239,21 @@ gets annoying: stopping costs about $1.46/month for the disk and keeps the data,
   can read and decrypt it with its role (checked by length only: 48 hex characters)
 - ✅ `compose.prod.yaml`: image from ECR by `${TAG}`, port on the server only, `DATABASE_URL`
   built from the password, restart on all three. Tested merged with a dummy `.env`
-- ⏳ First deploy by hand, API through port forwarding
 - ⏳ `destroy`: ECR images and the parameter must survive
 
 💰 **The server has been running since 10:58, about $0.03/hour. Destroy it when you stop.**
 
-**Next step:** push `main` (your yes). The server downloads the compose files from GitHub, and
-CI builds an image with the matching tag. Then the first deploy, on the server as `ubuntu`:
-1. download `compose.yaml` and `compose.prod.yaml` at the commit you deploy
-2. write `.env` (`chmod 600`): `TAG`, `POSTGRES_USER`, `POSTGRES_PASSWORD` (from Parameter
-   Store), `POSTGRES_DB`, `REDIS_URL`
-3. log in to ECR, pull the images
-4. run the migrations, start everything, check all three are healthy
+- ✅ first deploy by hand, image `342f702`: all three containers healthy, `/healthz` and
+  `/readyz` return 200, migrations at the latest version (`1d81dc403193`)
+- ✅ `.env` on the server is `600` (only `ubuntu` can read it)
+- ✅ from your Mac through the SSM tunnel (port 8001): register 201, login 200, me 200. The
+  session is in Redis on the server
+- ✅ `ENVIRONMENT` defaults to `production` in `compose.prod.yaml` (seen in the merged config)
+- ⏳ on the server: download the new `compose.prod.yaml`, start again, log in and look for
+  `Secure` in `set-cookie`
 
-**Nudge:** the merged file still has `build:` from `compose.yaml`, but the server has no source.
-Which option tells `docker compose up` never to build?
+**Next step:** the deploy part of D5 is done. Left: the `destroy` check and the filter proof.
+Open question: stop the server until D6 works (no repeating the manual deploy), or destroy now?
 
 **Good to know:** the server is **replaced** (Postgres data lost) when you change the script,
 or when Canonical publishes a new AMI and you apply. Read the plan first.
