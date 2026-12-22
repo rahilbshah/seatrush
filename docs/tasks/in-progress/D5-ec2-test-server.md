@@ -219,5 +219,27 @@ on the box (step 6)   fetch compose files at a commit SHA (public repo)
 
 ## Notes
 <!-- notes:start -->
-(watch notes go here)
+Updated 2026-12-22 (watch mode)
+**Status: step 3 (network) applied ✅. Next: the server's IAM role.**
+- ✅ **Step 3 applied by you.** `plan` → **No changes**. Checked in AWS (read-only): VPC
+  `10.0.0.0/16`; subnet `10.0.0.0/24` in `ap-south-1a`, public IP on launch; route
+  `0.0.0.0/0` → internet gateway, active and associated with the subnet; security group
+  `dev-sg` has **no inbound rules** and only TCP 443 outbound.
+- ⬜ **Now, step 4a:** `iam.tf`: role + instance profile + SSM policy + pull-only ECR policy.
+- ⬜ Step 4b: `server.tf`: AMI lookup, instance, `user_data`; then outputs.
+- ⬜ Step 0: `paths:` filter in `ci.yml`. Do it **before** pushing to `main`.
+- ⬜ Step 2: create `/seatrush/dev/postgres_password` with the CLI (needed by step 6).
+
+**IAM for the server: what to know**
+- Same three pieces as D4 (trust policy, permissions, role), but the trusted party is the
+  **EC2 service** (`ec2.amazonaws.com`, a `Service` principal) and the action is
+  `sts:AssumeRole`. There's no GitHub token here.
+- EC2 can't use a role directly. It needs an **instance profile** that holds the role.
+- Two permission sets: AWS's `AmazonSSMManagedInstanceCore` (so SSM can manage the box), and
+  **your own** pull policy for `seatrush/backend` only. Compare it with the push policy in
+  `ci/iam.tf`: which of those 7 actions does a server that only *pulls* not need?
+- The ECR repo lives in `ci/`'s state. Look it up with a data source, like you did for the
+  OIDC provider.
+- Outbound is 443 only. ⚠️ unverified that this is enough for every package download; we
+  check on the box.
 <!-- notes:end -->
